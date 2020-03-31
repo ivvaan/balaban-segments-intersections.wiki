@@ -13,12 +13,12 @@ Other SHF (all values below started from # is integer numbers):
 1. Check if of segment #s have an intersection with current segment in the current vertical stripe  
 
 New implementation implements following algorithms:
-1. Trivial; uses segments handling functions (SHF) 4
-1. Simple plane sweep; uses SHF 3,5
-1. Balaban sub optimal; uses SHF 1,2,3,6
-1. Balaban optimal; uses SHF 1,2,3,6,7 
-1. Balaban sub optimal parallel; uses SHF 1,2,3,6
-1. Balaban sub optimal with smaller memory usage; uses SHF 1,2,3,6
+1. Trivial; uses segments handling functions (SHF) 7,8
+1. Simple plane sweep; uses SHF 6,7,9
+1. Balaban sub optimal; uses SHF 1-7,10
+1. Balaban optimal; uses SHF 1-7,10,11 
+1. Balaban sub optimal parallel; uses SHF 1-7,10
+1. Balaban sub optimal with smaller memory usage; uses SHF 1-7,10
 
 This algorithm's implementations manipulates only by integer numbers of segments and endpoints so it can successfully process degenerate cases IF SHF CORRECTLY IMPLEMENTS DEGENERATE CASE SITUATIONS.
 
