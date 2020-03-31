@@ -16,6 +16,6 @@ Old implementation implements following algorithms:
 1. Balaban sub optimal parallel; uses SHF 1,2,4
 1. Bentley & Ottmann sweep line; uses SHF 1,2,7
 1. Special faster version of Balaban sub optimal for line segments (unable to find intersection points, only intersecting pairs); uses SHF 2,4,6,8
-1. Balaban sub optimal with smaller memory ussage; uses SHF 1,2,4
+1. Balaban sub optimal with smaller memory usage; uses SHF 1,2,4
 
 Big disadvantage of this implementation is that intersections finding class has access to segments coordinates and another real values. Thus, to implement degenerate case processing it needs to change the algorithms implementations.
