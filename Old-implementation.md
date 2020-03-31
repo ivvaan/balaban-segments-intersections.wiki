@@ -1,12 +1,13 @@
 Old implementation needs a set of function pointers to be passed to intersections finding class and the segments passed as pointers to void (so their internal structure remains hidden). The segments manipulating (handling) functions (SHF) are as follows:
-1) Check if the segment s1 is below s2 on vertical line having X coordinate equal to x
-2) Get coordinates of begin and end endpoints of the segment s. **Begin endpoint is the endpoint with smaller x.**
-3) Find and register intersections of two segments 
-4) Find and register intersections of two segments in the vertical stripe [a,b]
-5) Check if two segments have intersection in the vertical stripe [a,b]
-6) Get segment's Y value at abscissa x
-7) Find, register and return intersections of two segments on the right of vertical line having X coordinate equal to x
-8) Register found intersection
+1. Check if the segment s1 is below s2 on vertical line having X coordinate equal to x
+1. Check if a segment s is below a point p
+1. Get coordinates of begin and end endpoints of the segment s. **Begin endpoint is the endpoint with smaller x.**
+1. Find and register intersections of two segments 
+1. Find and register intersections of two segments in the vertical stripe [a,b]
+1. Check if two segments have intersection in the vertical stripe [a,b]
+1. Get segment's Y value at abscissa x
+1. Find, register and return intersections of two segments on the right of vertical line having X coordinate equal to x
+1. Register found intersection
 
 Old implementation implements following algorithms:
 1. Trivial; uses segments manipulating functions (SHF) 3
