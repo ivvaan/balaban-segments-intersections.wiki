@@ -1,4 +1,4 @@
-Old implementation needs a set of function pointers to be passed to intersections finding class and the segments passed as pointers to void (so their internal structure remains hidden). The segments manipulating functions are as follows:
+Old implementation needs a set of function pointers to be passed to intersections finding class and the segments passed as pointers to void (so their internal structure remains hidden). The segments manipulating (handling) functions are as follows:
 1) Check if the segment s1 is below s2 on vertical line having X coordinate equal to x
 2) Get coordinates of begin and end endpoints of the segment s. **Begin endpoint is the endpoint with smaller x.**
 3) Find and register intersections of two segments 
