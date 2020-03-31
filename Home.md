@@ -14,7 +14,7 @@ The project has following algorithms implemented:
 1. Special faster version of Balaban sub optimal for line segments (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
 1. Balaban sub optimal with smaller memory usage; Old and New implementation
 
-Implementation can work with 3 types of the segments:
+Implementation can operate by 3 types of the segments:
 1. Line segments represented by endpoints
 2. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_ and X boundaries _[x1,x2]_
 3. Arc segments
