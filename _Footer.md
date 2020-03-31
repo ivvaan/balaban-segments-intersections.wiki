@@ -1,0 +1,1 @@
+**No any degenerate cases processing is implemented. So only segments in common situation are processed correctly.**
