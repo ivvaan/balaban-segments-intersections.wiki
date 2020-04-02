@@ -29,6 +29,7 @@ There are several types of segments distributions for testing:
 1. Сycle
 
 All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Cycle distribution works only in New implementation.
+![E_k=mc^2-m_0c^2](https://chart.apis.google.com/chart?cht=tx&chl=E_k=mc^2-m_0c^2)
 
 
 
