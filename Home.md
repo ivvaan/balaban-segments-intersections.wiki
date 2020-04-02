@@ -1,6 +1,6 @@
 # Welcome to the balaban-segments-intersections wiki!
 
-This project contains implementations of several segments intersection algorithms. The main focus is sub optimal and optimal algorithms from Ivan J. Balaban, An optimal algorithm for finding segments intersections, Proceedings of the eleventh annual symposium on Computational geometry, p.211-219, June 05-07, 1995, Vancouver, British Columbia, Canada. 
+This project contains implementations of several segments intersection algorithms. The main focus is suboptimal and optimal algorithms from Ivan J. Balaban, An optimal algorithm for finding segments intersections, Proceedings of the eleventh annual symposium on Computational geometry, p.211-219, June 05-07, 1995, Vancouver, British Columbia, Canada. 
 
 There are two implementations [Old](https://github.com/ivvaan/balaban-segments-intersections/wiki/Old-implementation) and [New](https://github.com/ivvaan/balaban-segments-intersections/wiki/New-implementation) one. They differ a way to handle segments i.e. they have different _segments handling functions (**SHF**)_.
 
@@ -29,7 +29,7 @@ There are several types of segments distributions for testing:
 1. Сycle
 
 All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Cycle distribution works only in New implementation.
-![E_k=mc^2-m_0c^2](https://chart.apis.google.com/chart?cht=tx&chl=E_k=mc^2-m_0c^2)
+
 
 
 
