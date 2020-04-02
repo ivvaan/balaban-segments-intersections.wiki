@@ -7,18 +7,28 @@ There are two implementations [Old](https://github.com/ivvaan/balaban-segments-i
 The project has following algorithms implemented:
 1. Trivial; Old and New implementation
 1. Simple plane sweep; Old and New implementation
-1. Balaban sub optimal; Old and New implementation
+1. Balaban suboptimal; Old and New implementation
 1. Balaban optimal; Old and New implementation
-1. Balaban sub optimal parallel; Old and New implementation
+1. Balaban suboptimal parallel; Old and New implementation
 1. Bentley & Ottmann sweep line; Old implementation only (no appropriate SHF in New)
-1. Special faster version of Balaban sub optimal for line segments (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
-1. Balaban sub optimal with smaller memory usage; Old and New implementation
+1. Special faster version of Balaban suboptimal for line segments (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
+1. Balaban suboptimal with smaller memory usage; Old and New implementation
 
-Implementation can operate by 3 types of the segments:
+The implementations can operate by 3 types of the segments:
 1. Line segments represented by endpoints
-2. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_ and X boundaries _[x1,x2]_
-3. Arc segments
+1. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_, and X interval _[x1,x2]_
+1. Arc segments
 
+There are several types of segments distributions for testing:
+1. Random
+1. Long
+1. Mixed
+1. Short
+1. Param
+1. Circle
+1. Сycle
+
+All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Cycle distribution works only in New implementation.
 
 
 
