@@ -1,4 +1,4 @@
-The algorithm uses endpoints sorted (alone X) list swept from left to right by vertical line. The line associated set contains segments intersecting the line. Initially the line is on the left of all endpoints and the associated set is empty. Moving the line to the right 
+The algorithm uses endpoints sorted (along X) list swept from left to right by vertical line. The line associated set contains segments intersecting the line. Initially the line is on the left of all endpoints and the associated set is empty. Moving the line to the right 
 * if the line encounter left (begin) endpoint of a segment s, the segment is added to the set and intersections with all the set segments are searched
 * if the line encounter right (end) endpoint of a segment s, the segment is deleted from the set
 
