@@ -8,7 +8,7 @@ The algorithm uses X sorted list of endpoints p[0..2N-1] and called recursive pr
 
 R is used as intermediate storage on Merge stage and there is a more complicated version of the algorithm (Balaban suboptimal with smaller memory usage) without R. L is used to store sorted (according to <<sub>l</sub> - Y order along the vertical line through p[l]) list of segments crossing the vertical line through p[l]. Q is storing staircases of all recurent calls of TreeSearch up to current. 
 
-The TreeSearch  procedure looks like:
+The TreeSearch procedure looks like :
 
 ```
 //precondition L is ordered according to <l
@@ -16,22 +16,24 @@ TreeSearch(L,Q,l,r) //finds intersections of in a vertical strip [l,r] and gets 
                     //ordered according to <r stored in L
 
   // Recursion exit stage
-  if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no 
+1.  if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no 
          return;                     //endpoints and reorder L according to <r.
 
   //Split stage
-  Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes  
+2.  Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes  
                   //it over L), and finds intersections between D and new L. 
 
   //Stripe division stage
-  m=(l+r)/2
-  TreeSearch(L,Q,l,m)
-  InsDel(L,Q,m) //for p[m] insert/delete appropriate segment s into/from L and finds 
+3.  m=(l+r)/2
+4.  TreeSearch(L,Q,l,m)
+5.  InsDel(L,Q,m) //for p[m] insert/delete appropriate segment s into/from L and finds 
                 // internal intersections of s with staircases in Q above current call.
-  TreeSearch(L,Q,m,r)
+6.  TreeSearch(L,Q,m,r)
 
   //Merge stage
-  Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non 
+7.  Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non 
                  //spanning segments of L and D; merges D with L (according to <r) 
                  ///using R as destination, and finally, exchange R and L.
 ```
+
+You can see figure 6 in the article to get a picture how the algorithm works. If you compare the procedure above and the procedure TreeSearch p.215 in the article, you can find that now steps 5,10 and 11 are omitted. It is because dealing with intersections of internal segments are solved very different more effective way. In this implementation we don't use set of internal segments for the current staircase _I_, instead we use segments "bubbling" when inserting the segment into L on step 5.
