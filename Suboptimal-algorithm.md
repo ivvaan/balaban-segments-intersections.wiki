@@ -43,7 +43,8 @@ If you compare the procedure above and the procedure TreeSearch p.215 in the art
 The key observation is: when the segment _s_ inserted into L on the step 5 it can be internal only for currents staircase or staircases above it in the procedure call stack. So the structure named ProgramStackRec is used to keep linked list of necessary data for all the procedure calls above current.  The necessary data contain position of Q delimiting current staircase from staircases above and right index of current stripe.  So the segment _s_ is "bubbling" through the procedure call stack using ProgramStackRec list until it encounter the stripe having right index bigger than right endpoint of _s_. That means we have found the first staircase for which _s_ is internal and for all staircases above it _s_ is internal too. Then the segment _s_ continues to "bubble" but in each step we search its intersection with current staircase using the procedure for the internal segment described in the article.
 
 In the new implementation it written this way
-'''
+
+```
     void FindIntI(SegmentsColl* segments, uint4 r_index, ProgramStackRec* stack_pos)
     {
         while (stack_pos->right_bound <= r_index)
@@ -70,4 +71,4 @@ In the new implementation it written this way
         };
     };
 };
-''' 
+```
