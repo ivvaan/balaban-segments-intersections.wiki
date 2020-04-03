@@ -14,13 +14,14 @@ The TreeSearch  procedure looks like:
 TreeSearch(L,Q,l,r)
   if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no 
                                     //endpoints and reorder L according to <<sub>r</sub> 
-  Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes it over L), 
-                  //and finds intersections between D and new L 
+  Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes  
+                  //it over L), and finds intersections between D and new L 
   m=(l+r)/2
   TreeSearch(L,Q,l,m)
-  InsDel(L,Q,m) //for p[m] insert/delete appropriate segment s into/from L and finds internal intersections
-                // of s with staircases in Q above current call
+  InsDel(L,Q,m) //for p[m] insert/delete appropriate segment s into/from L and finds 
+                // internal intersections of s with staircases in Q above current call
   TreeSearch(L,Q,m,r)
-  Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non spanning segments of L and D;
-                 //merges D with L (according to <<sub>r</sub>) using R as destination, and finally, exchange R and L
+  Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non 
+                 //spanning segments of L and D; merges D with L (according to <<sub>r</sub>) 
+                 ///using R as destination, and finally, exchange R and L
 ```
