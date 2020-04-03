@@ -18,8 +18,8 @@ TreeSearch(L,Q,l,r) //finds intersections of in a vertical strip [l,r] and gets 
   // Recursion exit stage
   if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no 
          return;                     //endpoints and reorder L according to <r.
-  //Split stage
 
+  //Split stage
   Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes  
                   //it over L), and finds intersections between D and new L. 
 
