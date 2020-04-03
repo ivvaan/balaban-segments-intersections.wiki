@@ -36,4 +36,4 @@ TreeSearch(L,Q,l,r) //finds intersections of in a vertical strip [l,r] and gets 
                  ///using R as destination, and finally, exchange R and L.
 ```
 
-You can see figure 6 in the article to get a picture how the algorithm works. If you compare the procedure above and the procedure TreeSearch p.215 in the article, you can find that now steps 5,10 and 11 are omitted. It is because dealing with intersections of internal segments are solved very different more effective way. In this implementation we don't use set of internal segments for the current staircase _I_, instead we use segments "bubbling" when inserting the segment into L on step 5.
+You can look at the figure 6 in the article to get a picture how the algorithm works. If you compare the procedure above and the procedure TreeSearch p.215 in the article, you can find that now steps 5,10 and 11 are omitted. It is because dealing with intersections of internal segments are solved very different more effective way. In this implementation we don't use set of internal segments for the current staircase _I_, instead we use segments "bubbling" when inserting the segment into L on step 5.
