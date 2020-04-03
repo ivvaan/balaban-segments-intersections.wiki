@@ -45,30 +45,30 @@ The key observation is: when the segment _s_ inserted into L on the step 5 it ca
 In the new implementation "bubbling" part written this way
 
 ```
-    void FindIntI(SegmentsColl* segments, uint4 r_index, ProgramStackRec* stack_pos)
-    {
-        while (stack_pos->right_bound <= r_index)
-            stack_pos = stack_pos->prev; // go from bottom to top and find first staircase
-                                         //for which current segment is internal.
-        int4 l, r, m, QB, QE = stack_pos->Q_pos;
-        for (stack_pos = stack_pos->prev; stack_pos!=nullptr; stack_pos = stack_pos->prev) {
-            // for all staircases above find intersections with current segment.
-            l = QB = stack_pos->Q_pos; 
-            r = QE + 1;
-            // current staircase stairs have indexes between l and r (exclusive)
-            while ((r - l) > 1) // binary search finding current segment position
-            {
-                m = (r + l) >> 1; //        m=(r+l)/2;
-                if (segments->UnderCurPoint(Q[m]))
-                    l = m;
-                else
-                    r = m;
-            }
-            // now l is position of the current segment in the current staircase 
-            // defined by QB and QE
-            FindInt(segments, QB, QE, l);
-            QE = QB; // move staircase bound to parent staircase
-        };
+void FindIntI(SegmentsColl* segments, uint4 r_index, ProgramStackRec* stack_pos)
+{
+    while (stack_pos->right_bound <= r_index)
+        stack_pos = stack_pos->prev; // go from bottom to top and find first staircase
+                                     //for which current segment is internal.
+    int4 l, r, m, QB, QE = stack_pos->Q_pos;
+    for (stack_pos = stack_pos->prev; stack_pos != nullptr; stack_pos = stack_pos->prev) {
+        // for all staircases above find intersections with current segment.
+        l = QB = stack_pos->Q_pos;
+        r = QE + 1;
+        // current staircase stairs have indexes between l and r (exclusive)
+        while ((r - l) > 1) // binary search finding current segment position
+        {
+            m = (r + l) >> 1; //        m=(r+l)/2;
+            if (segments->UnderCurPoint(Q[m]))
+                l = m;
+            else
+                r = m;
+        }
+        // now l is position of the current segment in the current staircase
+        // defined by QB and QE
+        FindInt(segments, QB, QE, l);
+        QE = QB; // move staircase bound to parent staircase
     };
 };
+
 ```
