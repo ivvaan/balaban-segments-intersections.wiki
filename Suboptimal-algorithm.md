@@ -11,17 +11,19 @@ R is used as intermediate storage on Merge stage and there is a more complicated
 The TreeSearch  procedure looks like:
 
 ```
-TreeSearch(L,Q,l,r)
+//precondition L is ordered according to <l
+TreeSearch(L,Q,l,r) //finds intersections of in a vertical strip [l,r] and gets R set
+                    //ordered according to <r stored in L
   if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no 
-                                    //endpoints and reorder L according to <<sub>r</sub> 
+                                    //endpoints and reorder L according to <r. 
   Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes  
-                  //it over L), and finds intersections between D and new L 
+                  //it over L), and finds intersections between D and new L. 
   m=(l+r)/2
   TreeSearch(L,Q,l,m)
   InsDel(L,Q,m) //for p[m] insert/delete appropriate segment s into/from L and finds 
-                // internal intersections of s with staircases in Q above current call
+                // internal intersections of s with staircases in Q above current call.
   TreeSearch(L,Q,m,r)
   Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non 
-                 //spanning segments of L and D; merges D with L (according to <<sub>r</sub>) 
-                 ///using R as destination, and finally, exchange R and L
+                 //spanning segments of L and D; merges D with L (according to <r) 
+                 ///using R as destination, and finally, exchange R and L.
 ```
