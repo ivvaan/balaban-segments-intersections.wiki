@@ -40,4 +40,34 @@ You can look at the figure 6 in the article to get a picture how the algorithm w
 
 If you compare the procedure above and the procedure TreeSearch p.215 in the article, you can find that now steps 5,10 and 11 are omitted. It is because dealing with intersections of internal (see the article for the definition) segments are solved very different more effective way. In this implementation we don't use set of internal segments for the current staircase _I_, instead we use segments "bubbling" when inserting the segment into L on step 5. 
 
-The key observation is: when the segment _s_ inserted into L on the step 5 it can be internal only for currents staircase or staircases above it in the procedure call stack. So the structure named ProgramStackRec is used to keep linked list of necessary data for all the procedure calls above current.  The necessary data contain position of Q delimiting current staircase from staircases above and right index of current stripe.  So the segment _s_ is "bubbling up" through the procedure call stack using ProgramStackRec list until it encounter the stripe having right index bigger than right endpoint of _s_. That means we have found the first staircase for which _s_ is internal and for all staircases above it _s_ is internal to. The segment _s_ continues to "bubble up" but in each step we search its intersection with current staircase using the procedure for the internal segment described in the article. 
+The key observation is: when the segment _s_ inserted into L on the step 5 it can be internal only for currents staircase or staircases above it in the procedure call stack. So the structure named ProgramStackRec is used to keep linked list of necessary data for all the procedure calls above current.  The necessary data contain position of Q delimiting current staircase from staircases above and right index of current stripe.  So the segment _s_ is "bubbling" through the procedure call stack using ProgramStackRec list until it encounter the stripe having right index bigger than right endpoint of _s_. That means we have found the first staircase for which _s_ is internal and for all staircases above it _s_ is internal too. Then the segment _s_ continues to "bubble" but in each step we search its intersection with current staircase using the procedure for the internal segment described in the article.
+
+In the new implementation it written this way
+'''
+    void FindIntI(SegmentsColl* segments, uint4 r_index, ProgramStackRec* stack_pos)
+    {
+        while (stack_pos->right_bound <= r_index)
+            stack_pos = stack_pos->prev; // go from bottom to top and find first staircase
+                                         //for which current segment is internal.
+        int4 l, r, m, QB, QE = stack_pos->Q_pos;
+        for (stack_pos = stack_pos->prev; stack_pos!=nullptr; stack_pos = stack_pos->prev) {
+            // for staircases in cicle find intersections with current segment.
+            l = QB = stack_pos->Q_pos; 
+            r = QE + 1;
+            // current staircase stairs have indexes between l and r (exclusive)
+            while ((r - l) > 1) // binary search finding current segment position
+            {
+                m = (r + l) >> 1; //        m=(r+l)/2;
+                if (segments->UnderCurPoint(Q[m]))
+                    l = m;
+                else
+                    r = m;
+            }
+            // now l is position of the current segment in the current staircase 
+            // defined by QB and QE
+            FindInt(segments, QB, QE, l);
+            QE = QB; // move staircase bound to parent staircase
+        };
+    };
+};
+''' 
