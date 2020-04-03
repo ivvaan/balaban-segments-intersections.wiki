@@ -6,4 +6,18 @@ Here we use the terms from the paper and focus on several important improvements
 
 The algorithm uses X sorted list of endpoints p[0..2N-1] and called recursive procedure TreeSearch (in the implementation it named FindR). The procedure runs on vertical stripe [l,r] defined by appropriate endpoints p[l] and p[r] and uses three arrays L,Q and R to store segments indexes (we access a segment by its integer index in some array or structure). Let's define a _segment set S vertical cardinality_ as maximal number of the segments crossing some vertical line, and denote as VC(S). **For each of the arrays L,Q and R we allocate VC(S)+1 integers** at preliminary steps(function AllocMem()). The value of VC(S)+1 is calculated in function  prepare_ends and named LR_len. 
 
-R is used as intermediate storage on Merge stage and there is a more complicated version of the algorithm (Balaban suboptimal with smaller memory usage) without R. L is used to store sorted (according to <<sub>l</sub> - Y order along the vertical line through p[l]) list of segments crossing the vertical line through p[l]. 
+R is used as intermediate storage on Merge stage and there is a more complicated version of the algorithm (Balaban suboptimal with smaller memory usage) without R. L is used to store sorted (according to <<sub>l</sub> - Y order along the vertical line through p[l]) list of segments crossing the vertical line through p[l]. Q is storing staircases of all recurent calls of TreeSearch up to current. 
+
+The TreeSearch  procedure looks like:
+
+```
+TreeSearch(L,Q,l,r)
+  if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no endpoints and reorder L 
+                                    // according to <<sub>r</sub> 
+  Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes it over L), and finds 
+                  //intersections between D and new L 
+  m=(l+r)/2
+  TreeSearch(L,Q,l,m)
+  InsDel(L,Q,m) //for p[m] insert/delete appropriate segment into/from L
+  TreeSearch(
+```
