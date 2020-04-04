@@ -66,7 +66,7 @@ void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
       else
         r = m;
     }
-    // now l is position of the current segment in the current staircase
+    // now l is position of the segment seg in the current staircase
     // defined by QB and QE
     FindInt(QB, QE, l, seg);// find intersections of current staircase with seg
                             // using l
