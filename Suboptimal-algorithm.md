@@ -42,33 +42,36 @@ If you compare the procedure above and the procedure TreeSearch p.215 in the art
 
 The key observation is: when the segment _s_ inserted into L on the step 5 it can be internal only for currents staircase or staircases above it in the procedure call stack. So the structure named ProgramStackRec is used to keep linked list of necessary data for all the procedure calls above current.  The necessary data contain position of Q delimiting current staircase from staircases above and right index of current stripe.  So the segment _s_ is "bubbling" through the procedure call stack using ProgramStackRec list until it encounter the stripe having right index bigger than right endpoint of _s_. That means we have found the first staircase for which _s_ is internal and for all staircases above it _s_ is internal too. Then the segment _s_ continues to "bubble" but in each step we search its intersection with current staircase using the procedure for the internal segment described in the article.
 
-In the new implementation "bubbling" part written this way
+In the old implementation "bubbling" part is written this way
 
 ```
-void FindIntI(SegmentsColl* segments, uint4 r_index, ProgramStackRec* stack_pos)
+void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
 {
-    while (stack_pos->right_bound <= r_index)
-        stack_pos = stack_pos->prev; // go from bottom to top and find first staircase
-                                     //for which current segment is internal.
-    int4 l, r, m, QB, QE = stack_pos->Q_pos;
-    for (stack_pos = stack_pos->prev; stack_pos != nullptr; stack_pos = stack_pos->prev) {
-        // for all staircases above find intersections with current segment.
-        l = QB = stack_pos->Q_pos;
-        r = QE + 1;
-        // current staircase stairs have indexes between l and r (exclusive)
-        while ((r - l) > 1) // binary search finding current segment position
-        {
-            m = (r + l) >> 1; //        m=(r+l)/2;
-            if (segments->UnderCurPoint(Q[m]))
-                l = m;
-            else
-                r = m;
-        }
-        // now l is position of the current segment in the current staircase
-        // defined by QB and QE
-        FindInt(segments, QB, QE, l);
-        QE = QB; // move staircase bound to parent staircase
-    };
-};
+ //"bubbling" the segment seg, r_index is the index of its right endpoint
+  while (stack_pos->right_bound <= r_index)
+    stack_pos = stack_pos->prev;// go from bottom to top and find first staircase
+                                //for which seg is internal.
+  int4 l, r, m, QB, QE = stack_pos->Q_pos;
+  for (stack_pos = stack_pos->prev; stack_pos; stack_pos = stack_pos->prev)
+  // for all staircases above find intersections with seg.
+  {
+    l = QB = stack_pos->Q_pos;
+    r = QE + 1;
+    // current staircase stairs have indexes greater than l and smaller than r 
+    while ((r - l)>1)// binary search
+    {
+      m=(r+l)/2;
+      if (_Under(Scoll[Q[m]], seg))//checks if stair #m is under seg
+        l = m;
+      else
+        r = m;
+    }
+    // now l is position of the current segment in the current staircase
+    // defined by QB and QE
+    FindInt(QB, QE, l, seg);// find intersections of current staircase with seg
+                            // using l
+    QE = QB; // move staircase bound to parent staircase
+  };
+}
 
 ```
