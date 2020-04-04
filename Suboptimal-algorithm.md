@@ -77,3 +77,7 @@ void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
 }
 
 ```
+
+Now let's take a look to the stripe subdivision stage. In the article and in the description above we divide the stripe on two parts and recursively apply the procedure TreeSearch to each one. Yet another approach implemented. The stripe can be divided on two or four parts or not divided at all before the recursive call. 
+
+First consider rationale to not divide the stripe. If on Split stage we have found a lot of intersection it can be wise to not divide the stripe but try to apply Split function again and hopefully we would find a lot of intersections ones again. The intersections found "pays back" the cost of Split repeating without subdivision. If we have found a few intersections without subdivision that means the rest intersections is between non spanning (see the article for spanning definition) segments, and we have to divide the strip to find the rest intersections. This approach gives us a huge speedup in the distributions with a lot of intersection (O(N^2^)) for example Random.
