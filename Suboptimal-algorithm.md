@@ -85,3 +85,14 @@ First consider rationale to not divide the stripe. If on Split stage we have fou
 The exact definition of "a lot of" intersections can be different. We found that condition Int(D,L)>|L| shows wonderful results, where Int(D,L) - the number of intersecting pairs found on Split stage (it is not necessary to count them exactly, for optimal algorithm we count them roughly). Yet another easy calculable and efficient conditions may exists. 
 
 Another thing was found. Despite the condition we should limit a number of times _T_ we apply Split without dividing the stripe (actually we can loose O(Nlog<sup>2</sup>(N)+K) estimation). After several attempts we found that for _T=2log(r-l)+8_  works best way for Random distribution (formally the algorithm becomes O(Nlog<sup>3</sup>(N)+K)). So you could play with get_max_call function to find the best solution for your case.
+
+Now consider why we want sometimes to divide the strip on four parts. It can happens in the case oppose to the Random distribution - Short distribution. In the Short distribution the length of the segments decrease proportional to the number of the segments N. So the number of intersections remains roughly the same (and depending on parameter of disribution) for all N. Let's consider one millions short segments having, say, 50 intesections. What would be the fastest way to find them? The answer is Simple plane sweep algorithm. Indeed in this situation any vertical line crosses something around one of the segments. So Simple sweep algorithm really easy and efficient way will find all 50 intersections. Indeed it is more than twicely faster than Suboptimal algorithm dividing the stripe on two parts (but if it would be 5000 intersections Suboptimal wins). Why Suboptimal algorithm loose in this situation. Because all intersections finding happens on deepest levels of recursion, and all recursive calls above just constructs an empty staircases and found nothing birning out processor time. So in situation like described above we can speedup the algorithm by reducing recursion depth. For that we devide the stripe on four parts. And dividing the stripe on four parts indeed speedup the algorithm up to 50% on some Short distributions.
+
+But division the stripe on four parts for Short distribution contradicts to not dividing the stripe for Random distribution and may slow down it. We were tried to find the stripe subdivision strategy wich sppedups the algorithm for both Short and Random distribution.
+
+Our final strategy in New implementation as follows:
+1) On Split stage we check if Int(D,L)>|L| and set flag dont_split_stripe
+2) We check the flag and a nubmer of times (named call_numb) we were not divide the stripe. If the flag is true and call_numb less than max_call we don't divide the stripe again, otherwise go to stripe division stage.
+3) On stripe division stage we check call_numb. If it more when one we divide the stripe on two parts otherwise on four parts.
+
+
