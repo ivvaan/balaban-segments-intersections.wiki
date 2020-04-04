@@ -90,11 +90,11 @@ Now consider why we want sometimes to divide the strip on four parts. It can hap
 
 Why does Suboptimal algorithm loose in this situation? Because all intersections finding happens on deepest levels of recursion, and all recursive calls above just constructs empty staircases and found nothing burning out processor time. So in situation like described above we can speedup the algorithm by reducing recursion depth. For that we divide the stripe on four parts. And dividing the stripe on four parts indeed speedup the algorithm up to 50% on some Short distributions.
 
-But division the stripe on four parts for Short distribution contradicts to not dividing the stripe for Random distribution and may slow down it. We were tried to find the stripe subdivision strategy wich sppedups the algorithm for both Short and Random distribution.
+But division the stripe on four parts for Short distribution contradicts to not dividing the stripe for Random distribution and may slow down it. We were tried to find the stripe subdivision strategy wich sppedups the algorithm for both Short and Random distributions.
 
 Our final strategy in New implementation as follows:
 1) On Split stage we check if Int(D,L)>|L| and set flag dont_split_stripe
-2) We check the flag and a nubmer of times (named call_numb) we were not divide the stripe. If the flag is true and call_numb less than max_call we don't divide the stripe again, otherwise go to stripe division stage.
-3) On stripe division stage we check call_numb. If it more when one we divide the stripe on two parts otherwise on four parts.
+2) We check the flag and a number of times (named call_numb) we had not divided the stripe. If the flag is true and call_numb less than max_call we don't divide the stripe again, otherwise go to stripe division stage.
+3) On stripe division stage we check call_numb. If it is more when one we divide the stripe on two parts otherwise on four parts.
 
 
