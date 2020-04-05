@@ -7,7 +7,7 @@ There are two implementations [Old](https://github.com/ivvaan/balaban-segments-i
 The project has following algorithms implemented:
 1. Trivial; Old and New implementation
 1. Simple plane sweep; Old and New implementation
-1. Balaban suboptimal; Old and New implementation
+1. [Balaban suboptimal](https://github.com/ivvaan/balaban-segments-intersections/wiki/Suboptimal-algorithm); Old and New implementation
 1. Balaban optimal; Old and New implementation
 1. Balaban suboptimal parallel; Old and New implementation
 1. Bentley & Ottmann sweep line; Old implementation only (no appropriate SHF in New)
