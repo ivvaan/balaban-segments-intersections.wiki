@@ -35,7 +35,7 @@ TreeSearch(L,Q,l,r) //finds intersections of in a vertical strip [l,r] and gets 
   //Merge stage
   Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non 
                  //spanning segments of L and D; merges D with L (according to <r) 
-                 ///using R as destination, and finally, exchange R and L.
+                 //using R as destination, and finally, exchange R and L.
 ```
 
 You can look at the figure 6 in the article to get a picture how the algorithm works. 
