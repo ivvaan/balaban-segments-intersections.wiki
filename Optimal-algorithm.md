@@ -2,7 +2,7 @@ The implementation based on the original paper [Ivan J. Balaban, An optimal algo
 
 For optimal algorithm we use all improvements described for suboptimal: segments "bubbling up" to find internal intersections, the stripe subdivision strategy to speedup implementation. As for the latter, to get O(NLog(N)+K) algorithm we make the maximal number of repetitive recursive call without dividing the stripe limited by constant value of 32. 
 
-In the paper condition Spliting procedure for optimal algorithm unnessecary complicated. Condition 3 p.216 actually redundant. In the implementations we get rid of this condition, besides to speedup the procedure we inherit not each fourth segment of upper staircase but one segment per 16 (defined by inherit_each constant).
+In the paper Spliting procedure for optimal algorithm unnessecary complicated. Condition 3 p.216 actually redundant. In the implementations we get rid of this condition, besides to speedup the procedure we inherit not each fourth segment of father staircase but one segment per 16 (defined by inherit_each constant).
 The optimal Split procedure constructs the current staircase and segments array new L using father staircase F and segments array L. It consists of folowing steps:
 1. Initialization
 * set first (to be exact first+inherit_offset) F stair as _candidate to inherit_ ; 
