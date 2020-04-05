@@ -5,8 +5,8 @@ This project contains implementations of several segments intersection algorithm
 There are two implementations [Old](https://github.com/ivvaan/balaban-segments-intersections/wiki/Old-implementation) and [New](https://github.com/ivvaan/balaban-segments-intersections/wiki/New-implementation) one. They differ a way to handle segments i.e. they have different _segments handling functions (**SHF**)_.
 
 The project has following algorithms implemented:
-1. Trivial; Old and New implementation
-1. Simple plane sweep; Old and New implementation
+1. [Trivial](Trivial-algorithm); Old and New implementation
+1. [Simple plane sweep](Simple-plane-sweep); Old and New implementation
 1. [Balaban suboptimal](Suboptimal-algorithm); Old and New implementation
 1. [Balaban optimal](Optimal-algorithm); Old and New implementation
 1. Balaban suboptimal parallel; Old and New implementation
