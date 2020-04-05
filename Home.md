@@ -6,7 +6,7 @@ There are two implementations [Old](https://github.com/ivvaan/balaban-segments-i
 
 The project has following algorithms implemented:
 1. [Trivial](Trivial-algorithm); Old and New implementation
-1. [Simple plane sweep](Simple-plane-sweep); Old and New implementation
+1. [[Simple plane sweep]]; Old and New implementation
 1. [Balaban suboptimal](Suboptimal-algorithm); Old and New implementation
 1. [Balaban optimal](Optimal-algorithm); Old and New implementation
 1. Balaban suboptimal parallel; Old and New implementation
