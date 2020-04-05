@@ -13,6 +13,6 @@ The optimal Split procedure constructs the current staircase and segments array 
 * if _current segment_ has an endpoint inside current stripe or intersects _last stair_ or _candidate to inherit_ add it to new L; move _current segment_ to next L segment.
 * otherwise add add _current segment_ to D, thus making _current segment_ _last stair_; move _current segment_ to next L segment.
 
-Segment s1 is "left bolow" s2 if s1 below s2 on the left vertical bound of the current stripe.
+Segment s1 is "left below" s2 if s1 below s2 on the left vertical bound of the current stripe.
 
 Other change to speedup the optimal algorithm is to use the suboptimal procedures if father staircase is "small" i.e. has the number of stairs less than big_staircase_threshold=128.  
