@@ -8,7 +8,7 @@ The optimal Split procedure constructs the current staircase and segments array 
 * set first (to be exact first+inherit_offset) F stair as _candidate to inherit_ ; 
 * set empty segment as the _last stair_ of constructed staircase D;
 * set first segment of L as _current segment_
-1. Repeat untill reach F and L ends 
+2. Repeat untill reach F and L ends 
 * while _candidate to inherit_ is "left below" _current segment_; add _candidate to inherit_ to D, thus making _candidate to inherit_ _last stair_; move _candidate to inherit_ 16 stairs forward.
 * if _current segment_ has an endpoint inside current stripe or intersects _last stair_ or _candidate to inherit_ add it to new L; move _current segment_ to next L segment.
 * otherwise add add _current segment_ to D, thus making _current segment_ _last stair_; move _current segment_ to next L segment.
