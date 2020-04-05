@@ -1,0 +1,3 @@
+The implementation based on the original paper [Ivan J. Balaban, An optimal algorithm for finding segments intersections, Proceedings of the eleventh annual symposium on Computational geometry, p.211-219, June 05-07, 1995, Vancouver, British Columbia, Canada](https://dl.acm.org/doi/pdf/10.1145/220279.220302)
+
+For optimal algorithm we use all improvements described for suboptimal: segments "bubbling up" to fins internal intersections, the stripe subdivision strategy to speedup implementation. As for the latter, to get O(NLog(N)+K) algorithm we make the maximal number of repetitive recursive call without dividing the stripe limited by constant value of 32.  
