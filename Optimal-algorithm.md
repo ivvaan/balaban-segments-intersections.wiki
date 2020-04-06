@@ -28,3 +28,5 @@ To show the sutuations where optimal algorithm can beat suboptimal a special dis
 2. The lengths of the segments are multiplied by p/N, where N is the number of the segments. 
 
 For the Mixed distribution optimal algorithm can be faster when suboptimal for several dosens of thousands segments. It also beat Bentley & Ottmann if p is great enough (more when 0.1).
+
+Yet Mixed distribution is very artificial and it is hardly reasonable to use the optimal algorithm for practical purposes.  
