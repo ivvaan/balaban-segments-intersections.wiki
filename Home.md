@@ -34,7 +34,7 @@ Two intersections registration methods are implemented:
 1. Trivial counting of all the intersections
 1. Per segment intersection counting
 
-Because initially the execution results was the number of the intersections if per segment intersection counting used, it can print only one number as a result, and you can choose between total number of the intersections or maximal number of intersections per segment found.
+Long time ago the execution results was the number of the intersections. Now, if per segment intersection counting used, it can print only one number as a result, and you can choose between total number of the intersections or maximal number of intersections per segment found.
 
 
 
