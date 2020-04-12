@@ -30,6 +30,12 @@ There are several types of segments distributions for testing:
 
 All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Cycle distribution works only in New implementation.
 
+Two intersections registration methods are implemented:
+1. Trivial counting off all the intersections
+1. Per segment intersection counting
+
+Because initially the execution results was the number of the intersections if per segment intersection counting used, it can print only one number as a result, and you can choose between total number of the intersections or maximal number of intersections per segment found.
+
 
 
 
