@@ -12,7 +12,7 @@ The project has following algorithms implemented:
 1. [Balaban suboptimal parallel](Suboptimal-parallel); Old and New implementation
 1. [Bentley & Ottmann sweep line](Bentley-&-Ottmann); Old implementation only (no appropriate SHF in New)
 1. Special faster version of Balaban suboptimal for line segments (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
-1. Balaban suboptimal with smaller memory usage; Old and New implementation
+1. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage); Old and New implementation
 
 The implementations can operate by 3 types of the segments:
 1. Line segments represented by endpoints
