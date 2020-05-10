@@ -11,4 +11,5 @@ Each of N arcs constructed following way:
 3) Calculate max distance (MD) from the circle center to the bounds of the vertical stripe.
 4) Generate random value uniformly distributed on [MD,MD+1] as the radius of the circle.
 5) Randomly choose upper or lower part of the circle.
+
 Resulting arc is the upper or lower part of the intersection of the circle with the vertical line. We don't care the fact that the arc can be outside the square [0,1]x[0,1].
