@@ -10,6 +10,6 @@ So, (having P fixed) as the N increases segments become more and more close to p
 
 The number of intersection grows proportional to P*N. Each of the segments in average have proportional to P number of intersections.
 
-When P is small and average intersections number per segment is smaller than one Bentley & Ottmann algorithm is the winner. Suboptimal and optimal algorithms follows up to 30% below. If average intersections number per segment is grater than one Suboptimal and Optimal became winner and easy can be several times (for big values of P) than one Bentley & Ottmann algorithm.
+When P is small and average intersections number per segment is smaller than one Bentley & Ottmann algorithm is the winner. Suboptimal and optimal algorithms follows up to 30% below. If average intersections number per segment is grater than one Suboptimal and Optimal became winner and easy can be several times (for big values of P) faster than Bentley & Ottmann algorithm.
 
 This distribution was created to be uncomfortable for Simple sweep line algorithm. Indeed, in most other distributions this really simple algorithm shows rather good performance. But Long distribution is a situation where it works really badly.  
