@@ -30,9 +30,9 @@ There are several types of segments distributions for testing:
 1. Short
 1. Param
 1. Circle
-1. Graph(Сycle)
+1. Graph(Cycle)
 
-All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Cycle distribution works only in New implementation.
+All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Graph(Cycle) distribution works only in New implementation.
 
 Two intersections registration methods are implemented:
 1. Trivial counting of all the intersections
