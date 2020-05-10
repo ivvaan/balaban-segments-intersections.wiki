@@ -1,8 +1,11 @@
 _All segments are generated based on some axes parallel rectangle._
 _Without loss of generality in our explanation we use unit square [0,1]x[0,1] instead of the rectangle._
 
+For this distribution Balaban suboptimal and its variants are the fastest algorithms. The optimal like 10-20% worse. All another algorithms runs substantially slower, Bentley & Ottmann algorithm is just disaster.
+
 ## Line segments
 Random distribution is a set of N line segments with uniformly distributed endpoints. The distribution has no parameters. Expected number of intersections is 25N(N-1)/216 so it grows as O(N^2).
+
 
 ## Arcs
 Each of N arcs constructed following way:
