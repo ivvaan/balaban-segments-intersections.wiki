@@ -24,7 +24,7 @@ The implementations can operate by 3 types of the segments:
  
 
 There are several types of segments distributions for testing:
-1. Random
+1. [Random](Random-distribution)
 1. Long
 1. Mixed
 1. Short
