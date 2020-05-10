@@ -6,10 +6,10 @@ Random distribution is a set of N line segments with uniformly distributed endpo
 
 ## Arcs
 Each of N arcs constructed following way:
-1) Get two uniformly distributed on the interval [0,1] X-values. They defined left and right bounds of the vertical stripe.
-2) Generate the circle center randomly distributed on the square [0,1]x[0,1]. 
-3) Calculate max distance (MD) from the circle center to the bounds of the vertical stripe.
-4) Generate random value uniformly distributed on [MD,MD+1] as the radius of the circle.
-5) Randomly choose upper or lower part of the circle.
+1. Get two uniformly distributed on the interval [0,1] X-values. They defined left and right bounds of the vertical stripe.
+1. Generate the circle center randomly distributed on the square [0,1]x[0,1]. 
+1. Calculate max distance (MD) from the circle center to the bounds of the vertical stripe.
+1. Generate random value uniformly distributed on [MD,MD+1] as the radius of the circle.
+1. Randomly choose upper or lower part of the circle.
 
 Resulting arc is the upper or lower part of the intersection of the circle with the vertical line. We don't care the fact that the arc can be outside the square [0,1]x[0,1].
