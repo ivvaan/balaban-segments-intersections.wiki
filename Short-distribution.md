@@ -23,4 +23,4 @@ Each of N arcs constructed following way:
 
 Resulting arc is the upper or lower part of the intersection of the circle with the vertical line. We don't care the fact that the arc can be outside the square [0,1]x[0,1].
 
-For arcs algorithms shows roughly the same behavior as for line segments. The only difference Bentley & Ottmann algorithm wins on moderate P values.
+For arcs the algorithms show roughly the same behavior as for line segments. The only difference Bentley & Ottmann algorithm wins on moderate P values.
