@@ -4,7 +4,7 @@ _Without loss of generality in our explanation we use unit square [0,1]x[0,1] in
 For this distribution [Balaban suboptimal](Suboptimal-algorithm) and its variants are the fastest algorithms. [The optimal](Optimal-algorithm) like 10-20% worse. All another algorithms runs substantially slower, [Bentley & Ottmann algorithm](Bentley-&-Ottmann) is just disaster.
 
 ## Line segments
-Random distribution is a set of N line segments with uniformly distributed endpoints. The distribution has no parameters. Expected number of intersections is 25N(N-1)/216 so it grows as O(N^2).
+Random distribution is a set of N line segments with uniformly distributed endpoints. The distribution has no parameters. Expected number of intersections is 25N(N-1)/216 so it grows as O(N[sup]2[/sup]).
 
 
 ## Arcs
