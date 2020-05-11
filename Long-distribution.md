@@ -8,7 +8,7 @@ This distribution generates almost X parallel segments. In previous versions the
 
 So, (having P fixed) as the N increases segments become more and more close to parallel. 
 
-The number of intersection grows proportional to P*N. Each of the segments in average have proportional to P number of intersections.
+The number of intersections grows proportional to P*N. Each of the segments in average have proportional to P number of intersections.
 
 When P is small and average intersections number per segment is smaller than one Bentley & Ottmann algorithm is the winner. Suboptimal and optimal algorithms follows up to 30% below. If average intersections number per segment is grater than one Suboptimal and Optimal became winner and easy can be several times (for big values of P) faster than Bentley & Ottmann algorithm.
 
