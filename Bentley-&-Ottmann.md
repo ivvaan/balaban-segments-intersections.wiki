@@ -1,1 +1,1 @@
-The implementation is rather straightforward. Sweep line ordered set of segments is implemented as random binary tree. The memory for the tree is preallocated before running the algorithm and released aftermath.
+The implementation is rather straightforward. Sweep line ordered set of segments is implemented as a random binary tree. The memory for the tree is preallocated before running the algorithm and released aftermath.
