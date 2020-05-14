@@ -4,7 +4,7 @@ This project contains implementations of several segments intersection algorithm
 
 There are two implementations [Old](https://github.com/ivvaan/balaban-segments-intersections/wiki/Old-implementation) and [New](https://github.com/ivvaan/balaban-segments-intersections/wiki/New-implementation) one. They differ a way to handle segments i.e. they have different _segments handling functions (**SHF**)_.
 
-The project has following algorithms implemented:
+The project has the following algorithms implemented:
 1. [Trivial](Trivial-algorithm); Old and New implementation
 1. [[Simple plane sweep]]; Old and New implementation
 1. [Balaban suboptimal](Suboptimal-algorithm); Old and New implementation
@@ -14,14 +14,12 @@ The project has following algorithms implemented:
 1. [Special faster version of Balaban suboptimal for line segments](Intersecting-pairs-only-algorithm) (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
 1. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage); Old and New implementation
 
-The algorithms deal with line segments' set more effective way than with nonline segments' set. A mixed set is considrerd as nonline siegments' set. **If segments' set contains even one nonline segment, the set must be processed as nonline segments' set (SegmentsColl::is_line_segments = false).** 
+The algorithms deal with a line segments' set more effective way than with а nonline segments' set. A mixed set is considered as а nonline segments' set. **If а segments' set contains even one nonline segment, the set must be processed as а nonline segments' set (SegmentsColl::is_line_segments = false).** 
 
 The implementations can operate by 3 types of the segments:
 1. Line segments represented by endpoints
 1. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_, and X interval _[x1,x2]_
 1. Arc segments
-
- 
 
 There are several types of segments distributions for testing:
 1. [Random](Random-distribution)
@@ -32,13 +30,13 @@ There are several types of segments distributions for testing:
 1. Circle
 1. Graph(Cycle)
 
-All distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides Graph(Cycle) distribution works only in New implementation.
+All the distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides, Graph(Cycle) distribution works only in New implementation.
 
 Two intersections registration methods are implemented:
 1. Trivial counting of all the intersections
 1. Per segment intersection counting
 
-In the earlier versions the execution results was only the number of the intersections. Now, if per segment intersection counting used, you can get only one number as a result, and you can choose between total number of the intersections or maximal number of intersections per segment found.
+In the earlier versions the execution results was only the number of the intersections. Now, if per segment intersection counting used, you can get only one number as a result, and you can choose between total number of the intersections or maximal number of intersections found per segment.
 
 
 
