@@ -26,7 +26,7 @@ There are several types of segments distributions for testing:
 1. [Long](Long-distribution)
 1. [Short](Short-distribution)
 1. [Mixed](Mixed-distribution)
-1. Param
+1. [Param](Param-distribution)
 1. Circle
 1. Graph(Cycle)
 
