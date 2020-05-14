@@ -9,7 +9,7 @@ Param distribution of N segments constructs base on Random and parameter P.
 
 The number of intersections grows proportional to (PN)<sup>2</sup>. 
 
-This distribution was used with large P values (10 and more) to generate tailored for Trivial algorithm situations with high probability of arbitrary pair intersection and intersections number near N(N-1)/2. Of cause Trivial must win (through [Intersecting pairs only](Intersecting-pairs-only-algorithm) still beat it on 25%, but it is non-fair competition). And it does win up to 50-80% from Suboptimal and several percents from Simple sweep line. Interesting that if we reduce P downing segments intersection probability below 80% and intersections number below N(N-1)/3 Suboptimal become a winner. 
+This distribution was used with large P values (5 and more) to generate tailored for Trivial algorithm situations with high probability of arbitrary pair intersection and intersections number near N(N-1)/2. Of cause Trivial must win (through [Intersecting pairs only](Intersecting-pairs-only-algorithm) still beat it on 25%, but it is non-fair competition). And it does win up to 50-80% from Suboptimal and several percents from Simple sweep line. Interesting that if we reduce P downing segments intersection probability below 80% and intersections number below N(N-1)/3 Suboptimal become a winner. 
 
 
 
