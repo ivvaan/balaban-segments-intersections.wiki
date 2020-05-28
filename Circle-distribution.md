@@ -1,0 +1,1 @@
+The segments are diameters of a unit circle. So all segments intersect in the center of the circle. Trivial algorithm is best in this case.
