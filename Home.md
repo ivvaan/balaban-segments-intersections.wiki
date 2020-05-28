@@ -27,7 +27,7 @@ There are several types of segments distributions for testing:
 1. [Short](Short-distribution)
 1. [Mixed](Mixed-distribution)
 1. [Param](Param-distribution)
-1. Circle
+1. [Circle](Circle-distribution)
 1. Graph(Cycle)
 
 All the distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides, Graph(Cycle) distribution works only in New implementation.
