@@ -20,6 +20,7 @@ The implementations can operate by 3 types of the segments:
 1. Line segments represented by endpoints
 1. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_, and X interval _[x1,x2]_
 1. Arc segments
+1. Graph(Cycle). Segments are edges of the graph. The graph is a cycle.
 
 There are several types of segments distributions for testing:
 1. [Random](Random-distribution)
@@ -28,7 +29,7 @@ There are several types of segments distributions for testing:
 1. [Mixed](Mixed-distribution)
 1. [Param](Param-distribution)
 1. [Circle](Circle-distribution)
-1. Graph(Cycle)
+
 
 All the distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides, Graph(Cycle) distribution works only in New implementation.
 
