@@ -10,7 +10,7 @@ Other SHF (all values below started from # is integer numbers):
 1. Find and register intersections of segment #s with current segment
 1. Find and register intersections of segment #s with current segment if we knew for advance that they lies on some vertical line 
 1. Find and register intersections of segment #s with current segment in current vertical stripe  
-1. Check if of segment #s have an intersection with current segment in the current vertical stripe  
+1. Check if segment #s have an intersection with current segment in the current vertical stripe  
 
 New implementation implements following algorithms:
 1. Trivial; uses segments handling functions (SHF) 7,8
