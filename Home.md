@@ -14,7 +14,7 @@ The project has the following algorithms implemented:
 1. [Special faster version of Balaban suboptimal for line segments](Intersecting-pairs-only-algorithm) (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
 1. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage); Old and New implementation
 
-The algorithms deal with a line segments' set more effective way than with а nonline segments' set. A mixed set is considered as а nonline segments' set. **If а segments' set contains even one nonline segment, the set must be processed as а nonline segments' set (SegmentsColl::is_line_segments = false).** 
+The algorithms deal with a line segment set in a more effective way than with a nonline segment set. A mixed set is considered a nonlinear segment set. **If a segment set contains even one nonline segment, the set must be processed as a nonline segment set (SegmentsColl::is_line_segments = false).** 
 
 The implementations can operate by 3 types of the segments:
 1. Line segments represented by endpoints
