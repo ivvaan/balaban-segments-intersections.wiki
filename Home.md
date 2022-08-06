@@ -16,7 +16,7 @@ The project has the following algorithms implemented:
 
 The algorithms deal with a line segment set in a more effective way than with a nonline segment set. A mixed set is considered a nonlinear segment set. **If a segment set contains even one nonline segment, the set must be processed as a nonline segment set (SegmentsColl::is_line_segments = false).** 
 
-The implementations can operate by 3 types of the segments:
+The implementations can operate by 4 types of the segments:
 1. Line segments represented by endpoints
 1. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_, and X interval _[x1,x2]_
 1. Arc segments
