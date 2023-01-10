@@ -1,1 +1,1 @@
-**No any degenerate cases processing are implemented. So only segments in common situation are processed correctly.**
+**No degenerate case processing is implemented. So, only segments in a common position are processed correctly.**
