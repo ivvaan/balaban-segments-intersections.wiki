@@ -11,7 +11,7 @@ The project has the following algorithms implemented:
 1. [Balaban optimal](Optimal-algorithm); Old and New implementation
 1. [Balaban suboptimal parallel](Suboptimal-parallel); Old and New implementation
 1. [Bentley & Ottmann sweep line](Bentley-&-Ottmann); Old implementation only (no appropriate SHF in New)
-1. [Special faster version of Balaban suboptimal for line segments](Intersecting-pairs-only-algorithm) (unable to find intersection points, only intersecting pairs); Old implementation only (no appropriate SHF in New)
+1. [Special faster version of Balaban suboptimal for line segments](Intersecting-pairs-only-algorithm) (unable to find intersection points, only intersecting pairs); 
 1. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage); Old and New implementation
 
 The algorithms deal with a line segment set in a more effective way than with a nonline segment set. A mixed set is considered a nonlinear segment set. **If a segment set contains even one nonline segment, the set must be processed as a nonline segment set (SegmentsColl::is_line_segments = false).** 
