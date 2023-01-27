@@ -82,7 +82,7 @@ Now let's take a look to the stripe subdivision stage. In the article and in the
 
 First consider rationale to not divide the stripe. If on Split stage we have found a lot of intersection it can be wise to not divide the stripe but try to apply Split function again and hopefully we would find a lot of intersections ones again. The intersections found "pays back" the cost of Split (without subdivision) repeating. If we have found a few intersections without subdivision that means the rest intersections is between non spanning (see the article for spanning definition) segments, and we have to divide the strip to find the rest intersections. This approach gives us a huge speedup in the distributions with great number (O(N<sup>2</sup>)) of intersections, for example Random.
 
-The exact definition of "a lot of" intersections can be different. We found that condition Int(D,L)>|L| shows wonderful results, where Int(D,L) - the number of intersecting pairs found on Split stage (it is not necessary to count them exactly, for optimal algorithm we count them roughly). Yet another easy calculable and efficient conditions may exists. 
+The exact definition of "a lot of" intersections can be different. We found that condition Int(D,L)>|L| + C shows wonderful results, where Int(D,L) - the number of intersecting pairs found on Split stage (it is not necessary to count them exactly, for optimal algorithm we count them roughly), C - some constant. Yet another easy calculable and efficient conditions may exists. 
 
 >In [Optimal algorithm](Optimal-algorithm) implementation we should limit a number of times _T_ we apply 
 >Split without dividing the stripe (othrwise we can loose O(Nlog(N)+K) estimation). 
@@ -94,8 +94,8 @@ Why does Suboptimal algorithm loose in this situation? Because all intersections
 But division the stripe on four parts for Short distribution contradicts to not dividing the stripe for Random distribution and may slow down it. We were tried to find the stripe subdivision strategy which speedups the algorithm for both Short and Random distributions.
 
 Our final strategy in New implementation as follows:
-1) On Split stage we check if Int(D,L)>|L| and set flag dont_split_stripe
-2) We check the flag and a number of times (named call_numb) we had not divided the stripe. If the flag is true and call_numb less than max_call we don't divide the stripe again, otherwise go to stripe division stage.
-3) On stripe division stage we check call_numb. If it is more when one we divide the stripe on two parts otherwise on four parts.
+1. On the stripe cutting stage, we check if L or Q are empty. If they are, we divide the stripe into 16 parts. 
+2. On Split stage we check if Int(D,L)> |L| + cut_margin and set flag dont_split_stripe
+3. If the flag is true we don't divide the stripe again on the cutting stage, otherwise cut the stripe on two.
 
 
