@@ -98,4 +98,10 @@ Our final strategy in New implementation as follows:
 2. On Split stage we check if Int(D,L)> |L| + cut_margin and set flag dont_split_stripe
 3. If the flag is true we don't divide the stripe again on the cutting stage, otherwise cut the stripe on two.
 
+For the Short distribution, the initial stripe cutting is another critical point to speed up the algorithm. At the first recursion step, we can cut the stripe into thousands of substripes. The vertical cardinality VS(S) (see above) is used to calculate the exact substripes number NS using the following formula:
+
+NS=2*|S|/VS(S)
+
+Actually nearest power of 2 above is used. 
+ 
 
