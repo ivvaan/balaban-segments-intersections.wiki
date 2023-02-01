@@ -6,7 +6,7 @@ Here we use the terms from the paper and focus on several important improvements
 
 The algorithm uses X sorted list of endpoints p[0..2N-1] and called recursive procedure TreeSearch (in the implementation it named FindR). The procedure runs on vertical stripe [l,r] defined by appropriate endpoints p[l] and p[r] and uses three arrays L,Q and R to store segments indexes (we access a segment by its integer index in some array or structure). 
 
-Let's define a _segment set S vertical cardinality_ as maximal number of the segments crossing some vertical line, and denote as VC(S). For each of the arrays L,Q and R we allocate VC(S)+1 integers at preliminary steps(function AllocMem()). The value of VC(S)+1 is calculated in function  prepare_ends and named LR_len. 
+Let's define a _segment set S vertical cardinality_ as the maximal number of the segments crossing some vertical line, and denote as VC(S). For each of the arrays L,Q and R we allocate VC(S)+1 integers at preliminary steps(function AllocMem()). The value of VC(S)+1 is calculated in function  prepare_ends and named LR_len. 
 
 R is used as intermediate storage on Merge stage and there is a more complicated version of the algorithm (Balaban suboptimal with smaller memory usage) without R. L is used to store sorted (according to <<sub>l</sub> - Y order along the vertical line through p[l]) list of segments crossing the vertical line through p[l]. Q is storing staircases of all recurent calls of TreeSearch up to current. 
 
@@ -98,10 +98,10 @@ Our final strategy in New implementation as follows:
 2. On Split stage we check if Int(D,L)> |L| + cut_margin and set flag dont_split_stripe
 3. If the flag is true we don't divide the stripe again on the cutting stage, otherwise cut the stripe on two.
 
-For the Short distribution, the initial stripe cutting is another critical point to speed up the algorithm. At the first recursion step, we can cut the stripe into thousands of substripes. The vertical cardinality VS(S) (see above) is used to calculate the exact substripes number NS using the following formula:
+For the Short distribution, the initial stripe cutting is another critical point to speed up the algorithm. At the first recursion step, we can cut the stripe into thousands of substripes. The average vertical cardinality is used to calculate the exact substripes number NS using the following formula:
 
 NS=2*|S|/VS(S)
 
-Actually nearest power of 2 above is used. 
+where VS(S) is the average number of the segments crossing some vertical line (actually nearest power of 2 above NS is used). 
  
 
