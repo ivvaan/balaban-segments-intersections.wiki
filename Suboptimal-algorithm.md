@@ -100,8 +100,8 @@ Our final strategy in New implementation as follows:
 
 For the Short distribution, the initial stripe cutting is another critical point to speed up the algorithm. At the first recursion step, we can cut the stripe into thousands of substripes. The average vertical cardinality is used to calculate the exact substripes number NS using the following formula:
 
-NS=2*|S|/VS(S)
+NS=2*|S|/VC(S)
 
-where VS(S) is the average number of the segments crossing some vertical line (actually nearest power of 2 above NS is used). 
+where VC(S) is the average number of the segments crossing some vertical line (actually nearest power of 2 above NS is used). 
  
 
