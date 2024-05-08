@@ -2,6 +2,6 @@ If the segments' collection provides the  get_sentinel(bool is_top) method [sub
 
 ![The ladder and the sentinels](https://github.com/ivvaan/balaban-segments-intersections/blob/master/img/sentinels.png)
 
-Guards play the same role as the sentinels, but they are not segments, just indexes. Guard is used at the Split4NonLineSeg function to exclude unnecessary computation. We place the value Q_size at the end of the current list segments, which need to be intersected with the current ladder using FindCurSegIntUpWith. The value plays the guard role, signaling the end of the list.
+Guards play the same role as the sentinels, but they are not segments, just indexes. Guard is used at the Split4NonLineSeg function to exclude unnecessary computation. We place the value Q_size at the end of the current list of the segments, which need to be intersected with the current ladder using FindCurSegIntUpWith. The value plays the guard role, signaling the end of the list.
 
 
