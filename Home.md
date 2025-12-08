@@ -1,44 +1,61 @@
 # Welcome to the balaban-segments-intersections wiki!
 
-This project contains implementations of several segments intersection algorithms. The main focus is suboptimal and optimal algorithms from Ivan J. Balaban, An optimal algorithm for finding segments intersections, Proceedings of the eleventh annual symposium on Computational geometry, p.211-219, June 05-07, 1995, Vancouver, British Columbia, Canada. 
+This project contains implementations of several segment‑intersection algorithms. The main focus is on the suboptimal and optimal algorithms from Ivan J. Balaban: "An optimal algorithm for finding segments intersections", Proceedings of the 11th Annual Symposium on Computational Geometry, p.211–219, June 05–07, 1995, Vancouver, British Columbia, Canada.
 
-There are two implementations [Old](https://github.com/ivvaan/balaban-segments-intersections/wiki/Old-implementation) and [New](https://github.com/ivvaan/balaban-segments-intersections/wiki/New-implementation) one. They differ a way to handle segments i.e. they have different _segments handling functions (**SHF**)_.
+There are two implementations: [Old](https://github.com/ivvaan/balaban-segments-intersections/wiki/Old-implementation) and [New](https://github.com/ivvaan/balaban-segments-intersections/wiki/New-implementation). They differ in the way segments are handled — i.e., they use different segment‑handling functions (SHF).
 
-The project has the following algorithms implemented:
-1. [Trivial](Trivial-algorithm); Old and New implementation
-1. [[Simple plane sweep]]; Old and New implementation
-1. [Balaban suboptimal](Suboptimal-algorithm); Old and New implementation
-1. [Balaban optimal](Optimal-algorithm); Old and New implementation
-1. [Balaban suboptimal parallel](Suboptimal-parallel); Old and New implementation
-1. [Bentley & Ottmann sweep line](Bentley-&-Ottmann); Old implementation only (no appropriate SHF in New)
-1. [Special faster version of Balaban suboptimal for line segments](Intersecting-pairs-only-algorithm) (unable to find intersection points, only intersecting pairs); 
-1. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage); Old and New implementation
+The project implements the following algorithms:
+1. [Trivial](Trivial-algorithm) — Old and New implementations
+2. [Simple plane sweep](Simple-plane-sweep) — Old and New implementations
+3. [Balaban suboptimal](Suboptimal-algorithm) — Old and New implementations
+4. [Balaban optimal](Optimal-algorithm) — Old and New implementations
+5. [Balaban suboptimal parallel](Suboptimal-parallel) — Old and New implementations
+6. [Bentley & Ottmann sweep line](Bentley-&-Ottmann) — Old implementation only (no corresponding SHF in the New implementation)
+7. [Special faster version of Balaban suboptimal for line segments (intersecting pairs only)](Intersecting-pairs-only-algorithm)
+8. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage) — Old and New implementations
 
-The algorithms deal with a line segment set in a more effective way than with a nonline segment set. A mixed set is considered a nonlinear segment set. **If a segment set contains even one nonline segment, the set must be processed as a nonline segment set (SegmentsColl::is_line_segments = false).** 
+Notes on segments and linearity
+- The algorithms operate more efficiently with straight line segments than with non‑linear segments (arcs). A mixed set containing any non‑linear segment must be treated as a non‑linear set (i.e., `SegmentsColl::is_line_segments == false`).
+- Supported segment types:
+  1. Line segments represented by endpoints
+  2. Line segments represented by coefficients `y = a*x + b` with X interval `[x1, x2]`
+  3. Arc segments (circular arcs)
+  4. Graph (cycle) — edges of a cycle (graph) distribution
 
-The implementations can operate by 4 types of the segments:
-1. Line segments represented by endpoints
-1. Line segments represented by _a_ and _b_ coefficients for equation _y=ax+b_, and X interval _[x1,x2]_
-1. Arc segments
-1. Graph(Cycle). Segments are edges of the graph. The graph is a cycle.
+Distributions for testing
+- [Random](Random-distribution)
+- [Long](Long-distribution)
+- [Short](Short-distribution)
+- [Mixed](Mixed-distribution)
+- [Param](Param-distribution)
+- [Circle](Circle-distribution)
 
-There are several types of segments distributions for testing:
-1. [Random](Random-distribution)
-1. [Long](Long-distribution)
-1. [Short](Short-distribution)
-1. [Mixed](Mixed-distribution)
-1. [Param](Param-distribution)
-1. [Circle](Circle-distribution)
+Distribution notes
+- All distributions apply to line segments. For arc segments only Random, Short and Param distributions are applicable.
+- Graph (cycle) distribution is supported only in the New implementation.
+
+Registration (result collection) options
+1. Simple total intersection counting
+2. Per‑segment intersection counting
+3. Storing intersecting pairs and intersection points (vector storage) — be careful with memory, K can be O(N²)
+
+When using per‑segment registration you can obtain either:
+- the total number of intersections, or
+- the maximum number of intersections found for any single segment  
+(Internally the program also keeps the full per‑segment counts when this registrator is selected.)
+
+Code pointers (where to look in the source)
+- Test harness and collection creation: `test_coll.cpp` (`create_test_collection`, `delete_test_collection`, `find_intersections` glue)
+- Old implementation (function pointers SHF): `intersection_finder.h` / `intersection_finder.cpp` and `test_coll.cpp` (class `SegmentFunctions<T>` adapters)
+- New implementation (template SHF / SegmentCollection interface): `new_int_finder.h`, collection classes `lines1_collection.h`, `lines2_collection.h`, `arcs_collection.h`, `graph_collection.h`
+- Algorithms (new implementation): `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`
+- Balanced/fast/finders: `intersection_finder.*` (old implementation)
+- Visualization / SVG output: `test_coll.cpp` (`write_SVG`) and `seg_int.cpp` (HTML template & SVG insertion)
+
+Reference
+- Ivan J. Balaban, "An optimal algorithm for finding segments intersections", Proc. 11th ACM Symposium on Computational Geometry, 1995. Available from ACM Digital Library.
 
 
-All the distributions are applicable to line segments. For arc segments only Random, Short and Param distributions are applicable. Besides, Graph(Cycle) distribution works only in New implementation.
-
-Three intersections registration methods are implemented:
-1. Trivial counting of all the intersections
-1. Per segment intersection counting
-1. Pushing indexes of intersecting segments and intersection point into std::vector
-
-In the earlier versions the execution results was only the number of the intersections. Now, if per segment intersection counting used, you can get only one number as a result, and you can choose between total number of the intersections or maximal number of intersections found per segment. Yet, if per segment intersection counting used, inside the program you get a structure containing all N per segment intersections' values. 
 
 
 
