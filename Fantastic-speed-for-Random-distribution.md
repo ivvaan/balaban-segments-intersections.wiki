@@ -1,4 +1,14 @@
-For line segments with random, uniform end distributions, the following fantastic result was obtained: 
-Balaban's fast algorithm is up to 7 times faster than the trivial one (on my computer, it runs 7.4 times faster with flags -a5 -sl -dr -rc -i2 -n70000 -e -w)! What makes it so incredible? One of the 4.32 pairs intersects on average. As a result, the best algorithm (namely, the algorithm that somehow checks only intersecting pairs) should be 4.32 times faster at maximum. The incredible 7-fold speedup is, of course, due to the processor's caching and execution-predicting capabilities; the Balaban's fast algorithm is probably more "cache-aware" and predictable. The trivial algorithm is still faster for the distribution where each segment intersects each other.
+For line segments with random, uniform end distributions, the following fantastic result was obtained:
 
-To check how efficient algorithms are at finding intersection, run the program with the trivial algorithm (odd -a flag, e.g., -a133) and -e flag. Intersection Check Time (ICT) units are used to show how fast the algorithms find one intersection compared to the trivial algorithm that finds one intersection. If the time to find one intersection is lower than 1 ICT, then we have "fantastic" efficiency.
+Balaban's fast algorithm is up to 7 times faster than the trivial one (on my computer, it runs 7.4 times faster with flags `-a5 -sl -dr -rc -i2 -n70000 -e -w`). 
+
+What makes it so incredible? 
+
+On average one of 4.32 pairs intersects (for the uniform ends' distribution). As a result, **the best ever possible algorithm (namely, the algorithm that somehow checks only intersecting pairs) should be at most 4.32 times faster**. 
+
+The observed ~7× speedup is, of course, due to processor caching and branch‑prediction effects; Balaban's fast algorithm is probably more cache‑friendly and predictable. 
+The trivial algorithm is still faster for distributions where each segment intersects every other segment.
+
+To check how efficient algorithms are at finding intersections, run the program with the trivial algorithm (odd `-a` flag, e.g., `-a133`) and the `-e` flag. 
+Intersection Check Time (ICT) units are used to show how fast algorithms find one intersection compared to the trivial algorithm. 
+If the time to find one intersection is lower than 1 ICT, then we have "fantastic" efficiency.
