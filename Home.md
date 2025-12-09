@@ -7,8 +7,8 @@ There are two implementations: [Old](https://github.com/ivvaan/balaban-segments-
 The project implements the following algorithms:
 1. [Trivial](Trivial-algorithm) — Old and New implementations
 2. [Simple plane sweep](Simple-plane-sweep) — Old and New implementations
-3. [Balaban suboptimal](Suboptimal-algorithm) — Old and New implementations
-4. [Balaban optimal](Optimal-algorithm) — Old and New implementations
+3. [Balaban suboptimal](Suboptimal-algorithm) — Old and New implementations (CHECK OUT THIS FIRST!)
+4. [Balaban optimal](Optimal-algorithm) — Old and New implementations  
 5. [Balaban suboptimal parallel](Suboptimal-parallel) — Old and New implementations
 6. [Bentley & Ottmann sweep line](Bentley-&-Ottmann) — Old implementation only (no corresponding SHF in the New implementation)
 7. [Special faster version of Balaban suboptimal for line segments (intersecting pairs only)](Intersecting-pairs-only-algorithm)

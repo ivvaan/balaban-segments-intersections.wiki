@@ -1,50 +1,90 @@
-This is the algorithm called Intermediate in the original paper [Ivan J. Balaban, An optimal algorithm for finding segments intersections, Proceedings of the eleventh annual symposium on Computational geometry, p.211-219, June 05-07, 1995, Vancouver, British Columbia, Canada](https://dl.acm.org/doi/pdf/10.1145/220279.220302)
+This is the algorithm called "Intermediate" in the original paper by Ivan J. Balaban:
+"Ivan J. Balaban, An optimal algorithm for finding segments intersections", Proc. 11th
+ACM Symposium on Computational Geometry, p.211–219, June 05–07, 1995.
+(see the paper for figures and the formal description: https://dl.acm.org/doi/pdf/10.1145/220279.220302)
 
-To get idea how it works and some graphical illustration you can follow the link above. 
+This page uses the paper's terminology and focuses on implementation details and
+practical improvements used in this codebase.
 
-Here we use the terms from the paper and focus on several important improvements and implementation details. 
+Overview
+--------
+The algorithm works with the list of endpoints sorted by X: `p[0..2N-1]`. The main
+recursive procedure (named `TreeSearch` in the paper) is implemented as `FindR` in
+the code. `FindR` processes a vertical stripe `[l, r]` (endpoints `p[l]`..`p[r]`)
+and manipulates three integer arrays of segment indices: `L`, `Q` and `R`.
 
-The algorithm uses X sorted list of endpoints p[0..2N-1] and called recursive procedure TreeSearch (in the implementation it named FindR). The procedure runs on vertical stripe [l,r] defined by appropriate endpoints p[l] and p[r] and uses three arrays L,Q and R to store segments indexes (we access a segment by its integer index in some array or structure). 
+- `L` — active list of segments that cross the left boundary of the current stripe;
+  stored in Y order at the left boundary (<<sub>l</sub> - Y order along the vertical line through p[l]).
+- `Q` — ladder / staircase elements produced by `Split`; `Q` stores stairs for
+  the current and ancestor calls (stacked).
+- `R` — temporary storage used during `Merge` (some variants avoid `R`; see
+  Suboptimal-with-smaller-memory-usage).
 
-Let's define a _segment set S vertical cardinality_ as the maximal number of the segments crossing some vertical line, and denote as VC(S). For each of the arrays L,Q and R we allocate VC(S)+1 integers at preliminary steps(function AllocMem()). The value of VC(S)+1 is calculated in function  prepare_ends and named LR_len. 
+The arrays are sized using the vertical cardinality VC(S) — the maximal number of
+segments crossing any vertical line for the set `S`. The allocator (`AllocMem`)
+computes `LR_len = VC(S) + 1` (see `prepare_ends` in `CFastIntFinder` / `CommonImpl`)
+and allocates `L`, `Q`, and `R` accordingly.
 
-R is used as intermediate storage on Merge stage and there is a more complicated version of the algorithm (Balaban suboptimal with smaller memory usage) without R. L is used to store sorted (according to <<sub>l</sub> - Y order along the vertical line through p[l]) list of segments crossing the vertical line through p[l]. Q is storing staircases of all recurent calls of TreeSearch up to current. 
+High-level pseudocode (same structure as the paper)
 
-The TreeSearch procedure looks like :
 
 ```
-//precondition L is ordered according to <l
+// precondition: L is ordered according to <_l
 TreeSearch(L,Q,l,r) //finds intersections of in a vertical strip [l,r] and gets R set
                     //ordered according to <r stored in L
-
+begin
   // Recursion exit stage
-  if r-l==1 SearchInStrip(L,Q,l,r)  //finds intersections in a vertical strip containing no 
-         return;                     //endpoints and reorder L according to <r.
+  if r-l==1 SearchInStrip(L,Q,l,r)  // stripe without endpoints;  
+         return;                    //reorder L according to <r return.
 
   //Split stage
-  Split (L,Q,l,r) // splits L into new staircase D (and appends to Q), new L (and writes  
-                  //it over L), and finds intersections between D and new L. 
+  Split (L,Q,l,r) // split L into new staircase D (push to Q) and new L   
+                  //find D vs L intersections 
 
   //Stripe division stage
   m=(l+r)/2
   TreeSearch(L,Q,l,m)
-  InsDel(L,Q,m) //for p[m] insert/delete appropriate segment s into/from L and finds 
-                // internal intersections of s with staircases in Q above current call.
+  InsDel(L,Q,m) // insert/delete segment with endpoint p[m] into/from L; 
+                //bubble inserted segment up the stack and find internal intersections 
+  
   TreeSearch(L,Q,m,r)
 
   //Merge stage
-  Merge(L,Q,l,r) //pops staircase D (see Split) from Q finds intersections between non 
-                 //spanning segments of L and D; merges D with L (according to <r) 
-                 //using R as destination, and finally, exchange R and L.
+  Merge(L,Q,l,r) // pop staircase D from Q, 
+                 //find intersections with non-spanning segments  of L and D, 
+                 //merge D and L (into R), swap R/L
+end
 ```
 
 You can look at the figure 6 in the article to get a picture how the algorithm works. 
 
-If you compare the procedure above and the procedure TreeSearch p.215 in the article, you can find that now steps 5,10 and 11 are omitted. It is because dealing with intersections of internal (see the article for the definition) segments are solved very different more effective way. Now we don't use _I_ (a set of internal segments for the current staircase), instead we use segments "bubbling up" when inserting the segment into L inside InsDel function. 
+If you compare the procedure above and the procedure TreeSearch p.215 in the article, 
+you can find that now steps 5,10 and 11 are omitted. 
+It is because dealing with intersections of internal (see the article for the definition) 
+segments are solved very different more effective way. 
+
+Key implementation notes and differences from the paper
+-----------------------------------------------------
+- The implementation omits the paper's explicit `I` set (internal segments) and
+  replaces it with a *"bubbling up"* approach. When a segment `s` is inserted
+  into `L` (inside `InsDel`), it can be internal only for the current staircase
+  or for staircases above it in the recursion stack. To locate those staircases
+  efficiently the code keeps a linked stack of staircase descriptors:
+  `ProgramStackRec` (see `new_int_finder.h` / `fast_finder.h` / `intersection_finder.h`).
+
+- Bubbling up is implemented by walking `ProgramStackRec` from the current
+  call upwards until the first staircase whose right bound exceeds `s`'s right
+  endpoint is found. From that point upward `s` is internal for each staircase,
+  and the code searches intersections with each such staircase. This logic is
+  implemented in `FindIntI` / `optFindIntI` (see `intersection_finder.cpp` and
+  `fast_finder.h` for the new implementation).
+
+
+Now we don't use _I_ (a set of internal segments for the current staircase), instead we use segments "bubbling up" when inserting the segment into L inside InsDel function. 
 
 The key observation is: when the segment _s_ inserted into L inside InsDel function it can be internal only for currents staircase or staircases above it in the procedure call stack. So the structure named ProgramStackRec is used to keep linked list of necessary data for all the procedure calls above current.  The necessary data contain position of Q delimiting current staircase from staircases above and the index of right bound of the current stripe.  So the segment _s_ is "bubbling up" through the procedure call stack using ProgramStackRec list until it encounter the stripe having right bound index bigger than right endpoint of _s_. That means we have found the first staircase for which _s_ is internal and for all staircases above it _s_ is internal too. Then the segment _s_ continues to "bubble up" but in each step we search its intersection with current staircase using the procedure for the internal segment described in the article.
 
-In the old implementation "bubbling up" part is written this way
+Implementation "bubbling up" part can be written this way
 
 ```
 void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
@@ -78,30 +118,80 @@ void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
 
 ```
 
-Now let's take a look to the stripe subdivision stage. In the article and in the description above we divide the stripe on two parts and recursively apply the procedure TreeSearch to each one. Yet another approach implemented. The stripe can be divided on two or four parts or not divided at all before the recursive call. 
+Now let's take a look to the stripe subdivision stage. 
+Stripe subdivision strategy (practical tuning)
+---------------------------------------------
+- The paper describes binary subdivision of the stripe; the implementation uses a
+  more adaptive strategy that may:
+  - not subdivide (repeat `Split`) if a large number of intersections are
+    discovered on `Split`, or
+  - subdivide into 2, 4, or even many parts at the top level (for short segments),
+  depending on heuristics.
 
-First consider rationale to not divide the stripe. If on Split stage we have found a lot of intersection it can be wise to not divide the stripe but try to apply Split function again and hopefully we would find a lot of intersections ones again. The intersections found "pays back" the cost of Split (without subdivision) repeating. If we have found a few intersections without subdivision that means the rest intersections is between non spanning (see the article for spanning definition) segments, and we have to divide the strip to find the rest intersections. This approach gives us a huge speedup in the distributions with great number (O(N<sup>2</sup>)) of intersections, for example Random.
+- Rationale:
+  - For distributions with many intersections (e.g., Random, O(N^2) pairs),
+    repeating `Split` without subdividing may be profitable (and this actually boosts perfomance): the cost of `Split`
+    can be amortized by the intersections it finds .
+  - For distributions with very short segments (Short distribution), deep recursion
+    produces many empty staircases near the top of recursion; in such cases a
+    broader initial subdivision (e.g., 4 or more parts, up to 16 in practice)
+    reduces recursion depth and improves throughput. The implementation measures
+    and adapts using statistics collected in `prepare_ends` (average vertical
+    cardinality) and uses a heuristic threshold to decide subdivision granularity.
 
-The exact definition of "a lot of" intersections can be different. We found that condition Int(D,L)>|L| + C shows wonderful results, where Int(D,L) - the number of intersecting pairs found on Split stage (it is not necessary to count them exactly, for optimal algorithm we count them roughly), C - some constant. Yet another easy calculable and efficient conditions may exists. 
+- Heuristic used for choosing "repeat Split" vs subdivide:
+  - If the number of intersections found during `Split` |Int(D, L)| is larger
+    than `|L| + cut_margin` the code sets a flag `dont_cut_stripe`. In the new
+    implementation `cut_margin` is defined (see `CommonImpl::cut_margin` in
+    `new_int_finder.h`). When `dont_cut_stripe` is true the procedure avoids
+    subdividing at the next cut stage and may call `Split` again instead.
 
->In [Optimal algorithm](Optimal-algorithm) implementation we should limit a number of times _T_ we apply 
->Split without dividing the stripe (othrwise we can loose O(Nlog(N)+K) estimation). 
+Practical constants and limits
+------------------------------
+- `LR_len = VC(S) + 1` is computed by `prepare_ends` (see `CommonImpl::prepare_ends`).
+  `VC(S)` is approximated from endpoints during preparation; this bounds L/Q/R sizes.
+- Repeating `Split` unboundedly may break theoretical guarantees; the optimal
+  implementation limits the number of consecutive `Split` calls without division
+  (see `max_call` constants in `intersection_finder` / `optimal_finder`).
+  The note in `Optimal-algorithm.md` is relevant: limit repetitions to preserve
+  O(N log N + K) bound.
 
-Now consider why we want sometimes to divide the strip on more parts (16 parts!!). It can happen in the case oppose to the Random distribution - Short distribution. In the Short distribution the length of the segments decrease proportional to the number of the segments N. So the number of intersections remains roughly the same (and depending on parameter of the distribution) for all N. Let's consider one millions short segments having, say, 50 intersections. What would be the fastest way to find them? The answer is Simple plane sweep algorithm. Indeed, in this situation any vertical line crosses something around one of the segments. So Simple sweep algorithm really easy and efficient way will find all 50 intersections. Indeed, it is more than twice faster than Suboptimal algorithm dividing the stripe on two parts (but if it would be 10000 intersections Suboptimal wins). 
+Code pointers (where to look)
+----------------------------
+- New implementation (template SHF)
+  - High-level control and heuristics: `CommonImpl` / `CFastIntFinder` / `COptimalIntFinder`
+    in `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`.
+  - `prepare_ends`, `Split`, `FindR`, `Merge`, `InsDel` are implemented across
+    `CommonImpl`, `CFastIntFinder` and `COptimalIntFinder`.
+- Old implementation (function-pointer SHF)
+  - `CIntersectionFinder<true/false>` methods implemented in `intersection_finder.cpp`.
+  - `FindR`, `Split`, `Merge`, `FindIntI` illustrate the bubbling and binary search logic.
+- Test harness and collection creation: `test_coll.cpp` (`create_test_collection`, `delete_test_collection`,
+  `find_intersections`, registrator glue).
+- Visualization / debug: `write_SVG` (in `test_coll.cpp`) and `seg_int.cpp` (SVG HTML template).
 
-Why does Suboptimal algorithm loose in this situation? Because all intersections finding happens on deepest levels of recursion, and all recursive calls above just constructs empty staircases and found nothing burning out processor time. So in situation like described above we can speedup the algorithm by reducing recursion depth. For that we divide the stripe on four parts. And dividing the stripe on four parts indeed speedup the algorithm up to 50% on some Short distributions.
+Relation to the Balaban paper
+-----------------------------
+- The implementation preserves Balaban's overall structure: staircase splitting,
+  recursive stripe processing and merging. The main practical differences are
+  engineering choices:
+  - replace explicit `I` sets with bubbling-up searches via `ProgramStackRec`,
+  - adaptive stripe subdivision heuristics (repeat `Split` vs subdivide into many parts),
+  - memory/performance tradeoffs (variants with and without `R`).
 
-But division the stripe on four parts for Short distribution contradicts to not dividing the stripe for Random distribution and may slow down it. We were tried to find the stripe subdivision strategy which speedups the algorithm for both Short and Random distributions.
+Notes and suggestions
+---------------------
+- To understand detailed low‑level behavior, inspect `Split`, `FindInt`, `FindIntI`
+  and `Merge` in both `intersection_finder.cpp` (old implementation) and
+  `fast_finder.h` / `optimal_finder.h` (new implementation). The binary search
+  inside `FindIntI` and the use of `father_loc` in the optimal variant are
+  especially important for performance on the "Mixed" distribution.
+- The code contains several compile‑time and runtime knobs (e.g. `inherit_each`,
+  `max_call`, `cut_margin`) that tune behavior; see the header constants in
+  `optimal_finder.h` and `new_int_finder.h`.
 
-Our final strategy in New implementation as follows:
-1. On the stripe cutting stage, we check if L or Q are empty. If they are, we divide the stripe into 16 parts. 
-2. On Split stage we check if Int(D,L)> |L| + cut_margin and set flag dont_split_stripe
-3. If the flag is true we don't divide the stripe again on the cutting stage, otherwise cut the stripe on two.
-
-For the Short distribution, the initial stripe cutting is another critical point to speed up the algorithm. At the first recursion step, we can cut the stripe into thousands of substripes. The average vertical cardinality is used to calculate the exact substripes number NS using the following formula:
-
-NS=2*|S|/VC(S)
-
-where VC(S) is the average number of the segments crossing some vertical line (actually nearest power of 2 above NS is used). 
- 
-
+References
+----------
+- Balaban, I. J. (1995). An optimal algorithm for finding segments intersections.
+  Proc. 11th ACM Symposium on Computational Geometry, 211–219.
+- See repository files listed above for concrete implementation and comments.
