@@ -10,5 +10,5 @@ The observed ~7× speedup is, of course, due to processor caching and branch‑p
 The trivial algorithm is still faster for distributions where each segment intersects every other segment.
 
 To check how efficient algorithms are at finding intersections, run the program with the trivial algorithm (odd `-a` flag, e.g., `-a133`) and the `-e` flag. 
-Intersection Check Time (ICT) units are used to show how fast algorithms find one intersection compared to the trivial algorithm. 
+Intersection Check Time (ICT) units are used to show how fast algorithms find one intersection compared to the time consumed by trivial algorithm to check (and find if they are intersecting) the intersection of a couple of the segments. 
 If the time to find one intersection is lower than 1 ICT, then we have "fantastic" efficiency.
