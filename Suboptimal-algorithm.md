@@ -115,6 +115,7 @@ void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
 ```
 
 Now let's take a look to the stripe subdivision stage. 
+
 Stripe subdivision strategy (practical tuning)
 ---------------------------------------------
 - The paper describes binary subdivision of the stripe; the implementation uses a
