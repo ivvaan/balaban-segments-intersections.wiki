@@ -80,10 +80,6 @@ Key implementation notes and differences from the paper
   `fast_finder.h` for the new implementation).
 
 
-Now we don't use _I_ (a set of internal segments for the current staircase), instead we use segments "bubbling up" when inserting the segment into L inside InsDel function. 
-
-The key observation is: when the segment _s_ inserted into L inside InsDel function it can be internal only for currents staircase or staircases above it in the procedure call stack. So the structure named ProgramStackRec is used to keep linked list of necessary data for all the procedure calls above current.  The necessary data contain position of Q delimiting current staircase from staircases above and the index of right bound of the current stripe.  So the segment _s_ is "bubbling up" through the procedure call stack using ProgramStackRec list until it encounter the stripe having right bound index bigger than right endpoint of _s_. That means we have found the first staircase for which _s_ is internal and for all staircases above it _s_ is internal too. Then the segment _s_ continues to "bubble up" but in each step we search its intersection with current staircase using the procedure for the internal segment described in the article.
-
 Implementation "bubbling up" part can be written this way
 
 ```
