@@ -1,3 +1,97 @@
-It is a special, faster version of Balaban suboptimal algorithm but capable to find only intersecting pairs. The algorithm utilizes straightness properties of the segments. So it can't handle non line segments. To find the intersecting pairs of line segments inside a vertical stripe it is possible to use the difference in Y order of the segments on the left and on the right side of the stripe. Thus, instead of using a rather complex (containing dozens of operations) function of checking are the segments intersects, we can test intersection by a single Y values comparison operation.
+# Intersecting-pairs-only Algorithm (Optimized Version for Finding Intersection Pairs)
 
-In the [Old](Old-implementation) implementation, the idea above is implemented as separate algorithm. In the [New](New-implementation) implementation, the idea above can be implemented as internal buffering for the segment collection class. You can see the later example in the CLine1SegmentCollection class (chopped_Y member). During the call of the SetCurSegCutBE function, we calculate the Y value of the current segment intersection with the right side of the current stripe and store it in the chopped_Y array. Later, we used the values stored for fast intersection checks.
+## Core Idea
+
+This is a special optimized version of the Balaban algorithm that is capable of finding only intersecting pairs of segments. The algorithm leverages the straightness properties of line segments to significantly accelerate the computation by replacing complex intersection checking with simple Y-coordinate comparisons.
+
+### Working Principle
+
+To find intersecting pairs of line segments within a vertical stripe, it is possible to use the difference in Y-order of segments on the left and right boundaries of the stripe:
+
+- If two segments have the same Y-order on the left boundary of the stripe but different Y-order on the right boundary, then they must intersect within the stripe
+- This allows replacing a complex intersection checking function (containing dozens of operations) with simple Y-coordinate comparisons
+- Segments that maintain the same Y-order on both boundaries cannot intersect within the stripe
+
+## Implementation
+
+### Old Implementation (Function-pointer Based)
+
+In the [Old](Old-implementation) implementation, the `balaban_no_ip` function implements this idea as a separate algorithm variant:
+
+```
+void balaban_no_ip(uint4 n, PSeg _Scoll[]);
+```
+Key data structures and helper functions:
+- `no_ipSegmentInfo` - structure containing segment index `s` and cached Y-coordinate `y` at the current x-position
+- `no_ipL`, `no_ipR`, `no_ipQ` - arrays storing segment information during algorithm execution
+- `no_ipSplit`, `no_ipMerge`, `no_ipFindInt`, `no_ipFindIntI`, `no_ipSearchInStrip` - core algorithm operations
+- `no_ipAllocMem`, `no_ipExchangeLR` - memory management helpers
+
+**Key Difference**: Instead of computing and registering intersection points, the `no_ipFindInt` function only checks Y-coordinates and registers intersecting pairs via `_RegIntersection` with `NULL` as the point coordinate parameter (indicating no intersection point is available).
+
+The optimization logic:
+- `no_ipSplit` compares Y values at the right stripe edge instead of computing actual intersections
+- `no_ipMerge` uses Y-value ordering to match segments from the parent staircase
+- Intersection detection becomes: `no_ipQ[step].y > cur_L_pos->y` (coordinate comparison instead of geometric computation)
+
+
+### New Implementation (Class-based with Internal Buffering)
+
+In the [New](New-implementation) implementation, the concept is integrated as an internal buffering mechanism within the segment collection class. A prime example of this can be observed in the `CLine1SegmentCollection` class, particularly the `chopped_Y` member. The refined workflow is as follows:
+
+- During `SetCurSegCutBE()` (Set Current Segment Cut Begin-End), the Y-value of the current segment at stripe boundaries is computed and cached
+- These cached Y-values are used for efficient intersection checks via coordinate comparisons instead of full intersection testing
+- Functions like `FindCurSegIntDownWith()`, `FindCurSegIntUpWith()` leverage these cached Y-values for fast checking
+
+
+## Performance Characteristics
+
+**When to Use**:
+- When only intersecting segment pairs are needed (no intersection coordinates required)
+- When only some of intersecting segements intersection points are actually used 
+(for example red-blue intersections) and they can be found using intersection function for 
+appropriate pairs found.
+
+**Advantages**:
+- Complex intersection checking (with point computation) is replaced with Y-coordinate comparisons
+- Reduces memory bandwidth and CPU operations per stripe
+- Particularly effective for dense segment configurations
+
+**Limitations**:
+- Applicable only to straight line segments (not curves)
+- Intersection points are not available (only pairs are registered)
+- Require more memory to store Y coords
+- Correct degenerate case (Y coords are equal) handling can wipe out all advantages 
+## Related Functions and Structures
+
+**Old Implementation**:
+- Entry point: `CIntersectionFinder<is_line_seg>::balaban_no_ip()`
+- Registration: via `_RegIntersection(..., s1, s2, 1, NULL)` - pairs only, no coordinates
+- Supporting functions: `no_ipFindInt()`, `no_ipSplit()`, `no_ipMerge()`
+
+**New Implementation**:
+- Entry point: methods provided by segment collection class
+- Key methods: `SetCurSegCutBE()`, `FindCurSegIntDownWith()`, `FindCurSegIntUpWith()`
+
+## Practical Remarks
+
+1. Both implementations require segments to be linear (not curves with variable slope)
+2. The new template-based implementation is more flexible and integrates better with modern C++ practices
+3. For segments with high intersection density, this optimization yields greater performance improvement
+4. The tradeoff is: faster execution vs. no intersection point coordinates and more memory usage
+5. Can be combined with parallel processing in the new implementation via `find_intersections(..., n_threads, regs[])`
+
+## Complexity Analysis
+
+- **Time Complexity**: O(N + K log^2^ N) similar to the full Balaban algorithm
+- **Space Complexity**: Increased compared to full algorithm since Y-coords storing array is used
+- **Practical Performance**: Actual speedup depends on:
+  - Cost of geometric predicates in the segment collection implementation
+  - Cache locality of Y-value access patterns
+  - Number and distribution of intersections K
+
+## Code References
+
+- Old implementation: `CIntersectionFinder<is_line_seg>::balaban_no_ip()` in `intersection_finder.cpp`
+- New implementation: `CFastIntFinder::find_intersections()` and `COptimalIntFinder::find_intersections()` in `fast_finder.h` and `optimal_finder.h`
+- Test/example usage: segment collection classes implementing the required interface
