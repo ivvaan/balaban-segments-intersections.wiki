@@ -109,7 +109,7 @@ The magic comes from the **combination of three hardware phenomena**:
 ## A Caveat: Dense Intersections Break the Magic
 
 This fantastic speedup applies **to not very dence intersection distributions**. 
-Namely if 75% or more pairs intersects.
+Namely if 75% or less pairs intersects.
 
 When **every segment intersects every other segment** (e.g., `-dc` flag for circular distribution):
 - All algorithms must check all pairs anyway
