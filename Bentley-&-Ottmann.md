@@ -12,7 +12,7 @@ Code pointers
 - Registrator / SHF glue: `test_coll.cpp` and the `SegmentFunctions<T>` adapters show how segment operations are provided to the old finder.
 
 Practical remarks
-- Use Bentley & Ottmann when K is relatively small compared to N² and when you need exact intersection points produced by the sweep. For distributions with large K (many intersections) Balaban’s suboptimal/optimal methods are much faster in practice for this codebase.
+- Use Bentley & Ottmann when K is relatively small compared to N². For distributions with large K (many intersections) Balaban’s suboptimal/optimal methods are much faster in practice for this codebase.
 - To run the old implementation, select `-i1` or include the Bentley & Ottmann flag in the `-a` mask when running `seg_int` (see `seg_int.cpp` usage help).
 
 Reference
