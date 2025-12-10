@@ -130,6 +130,3 @@ Balaban's fast algorithm:
 
 This result beautifully demonstrates that **a smart algorithm combined with modern hardware can achieve performance that naive theoretical analysis predicts as impossible**.
 
-## Performance Testing Commands
-
-### Verify the Fantastic Speedup
