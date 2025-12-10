@@ -20,7 +20,7 @@ To use the new implementation, you must implement a segment collection class tha
 **Endpoints** are numbered sequentially from `0` to `2N-1`, where N is the number of segments. **Segments** are numbered from `0` to `N-1`. The relationship between segments and endpoints depends on the implementation:
 
 - **Example (CLine1SegmentCollection)**: Segment `i` has endpoints `2i` (begin) and `2i+1` (end)
-- **Example (CArcSegmentCollection)**: Segment `i` has endpoints `3i`, `3i+1`, `3i+2`, etc.
+- **Example (CArcSegmentCollection)**: Segment `i` has endpoints `6i` (begin), `3i+3` (end).
 
 **Critical requirement**: The segment collection must provide static methods `get_segm(endpoint_num)` and `is_last(endpoint_num)` to convert between endpoints and segment numbers.
 
