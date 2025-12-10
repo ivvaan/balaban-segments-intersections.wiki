@@ -148,7 +148,7 @@ CommonImpl (base implementation with FindR, Split, Merge, InsDel)
 
 ## Degenerate Case Handling
 
-One of the **major advantages** of the new implementation is elegant handling of degenerate cases:
+One of the **major advantages** of the new implementation is the possibility (yet, not implemented) of handling of degenerate cases outside the main algorithm:
 
 ### Examples of Degenerate Cases
 
@@ -157,7 +157,7 @@ One of the **major advantages** of the new implementation is elegant handling of
 - Segments touching at a single point
 - Segments with identical geometry
 
-### How Degenerate Cases Are Handled
+### How Degenerate Cases May Be Handled
 
 **The key insight**: The algorithm implementation works **only with integer indices** (segment and endpoint numbers). All geometric details are delegated to the segment collection interface.
 
