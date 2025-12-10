@@ -113,7 +113,6 @@ Implements **polygon edge sequences** (graph cycles/polylines).
 **Characteristics**:
 - Segments are edges connecting consecutive vertices
 - Useful for testing on geometric graphs
-- Dynamic vertex position queries
 - Example of some degenerate cases (several segments have common endpoint) processing
 
 ## Algorithms and Their Method Requirements
@@ -131,10 +130,10 @@ The new implementation provides the following algorithms, each using specific se
 
 | Algorithm | Class | Methods Used | Complexity | Note |
 |-----------|-------|------------|-----------|------|
-| **Fast (Suboptimal)** | `CFastIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | Divide-and-conquer with segment bubbling |
+| **Fast (Suboptimal)** | `CFastIntFinder` | 1-7, 10-18, 22, 23 | O(N log^2 N + K) | Divide-and-conquer with segment bubbling |
 | **Optimal** | `COptimalIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | With staircase inheritance |
-| **Memory-Saving** | `CMemSaveIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | Minimized memory footprint |
-| **Parallel Fast** | `CFastIntFinder::find_intersections()` | 1-7, 10-18, 22, 23 | O(N log N + K) per thread | Multi-threaded stripe processing |
+| **Memory-Saving** | `CMemSaveIntFinder` | 1-7, 10-18, 22, 23 | O(N log^2 N + K) | Minimized memory footprint |
+| **Parallel Fast** | `CFastIntFinder::find_intersections()` | 1-7, 10-18, 22, 23 | O(N log^2 N + K) per thread | Multi-threaded stripe processing |
 
 ## Class Hierarchy
 ```
