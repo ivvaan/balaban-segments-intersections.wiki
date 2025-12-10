@@ -6,7 +6,7 @@ The **memory-saving variant** of the suboptimal Balaban algorithm (`CMemSaveIntF
 
 This optimization reduces memory usage by approximately **4N bytes per segment** (one `int4` array) while maintaining O(N log² N + K) time complexity.
 
-## Core Principle: Ring Buffer Strategy
+## Core Principle: Alternating "Head-Tail" Buffer Filling Strategy
 
 ### Traditional Approach (Fast Algorithm)
 
