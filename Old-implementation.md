@@ -21,7 +21,7 @@ The old implementation uses a **function-pointer based** design pattern for segm
 All segment operations are abstracted through the following function pointer types (defined in `intersection_finder.h`):
 
 ### Function Pointer Types
-'''
+```
 typedef bool (*FBelow)(REAL x, PSeg s1, PSeg s2); 
 typedef int4 (*FFindAndRegIPoints)(PSeg s1, PSeg s2, PRegObj reg_obj); 
 typedef int4 (*FFindAndRegIPointsInStripe)(REAL b, REAL e, PSeg s1, PSeg s2, PRegObj reg_obj); 
@@ -31,7 +31,7 @@ typedef int4 (FUnder)(PSeg s1, PSeg s2);
 typedef int4 (FFindAndRegIPointOnRightOfSWL)(REAL swl_x, PSeg s1, PSeg s2, TPlaneVect p1, TPlaneVect p2); 
 typedef REAL (*FYAtX)(PSeg s, REAL X); 
 typedef void (FRegIntersection)(PRegObj reg_obj, PSeg s1, PSeg s2, int4 n, TPlaneVect p);
-'''
+```
 
 ### Detailed SHF Descriptions
 
@@ -50,22 +50,22 @@ typedef void (FRegIntersection)(PRegObj reg_obj, PSeg s1, PSeg s2, int4 n, TPlan
 ## Class Structure
 
 The old implementation is centered on the **`CIntersectionFinder<bool is_line_seg>`** template class in `intersection_finder.h` / `intersection_finder.cpp`:
-'''
+```
 // Template specializations for different segment types 
 typedef CIntersectionFinder<true>  CLineFinder;      
 // For line segments 
 typedef CIntersectionFinder<false> CCommonFinder;    
 // For arc segments and general curves
-'''
+```
 
 **Template Parameter `is_line_seg`:**
 - `true` — optimize for straight line segments (early exit possible in some searches)
 - `false` — general case with potential multiple intersections per segment pair
 
 ### Setting Segment Functions
-'''
+```
 void set_segm_fuctions( FBelow _below, FFindAndRegIPoints findAndRegIPoints, FFindAndRegIPointsInStripe findAndRegIPointsInStripe, FIsIntersectInStripe isIntersectInStripe, FGetPoint begPoint, FGetPoint endPoint, FUnder under, FFindAndRegIPointOnRightOfSWL findAndRegIPointOnRightOfSWL, FYAtX yAtX, FRegIntersection regIntersection, PRegObj reg_obj, int4 is_line );
-'''
+```
 
 ## Algorithms and Their SHF Requirements
 
@@ -113,14 +113,14 @@ The old implementation provides the following algorithms, each using specific SH
 ## Adapter Pattern: `SegmentFunctions<T>`
 
 The old implementation provides an adapter pattern in `test_coll.cpp` that converts segment types to SHF:
-'''
+```
 template<class SEGMENT> 
 class SegmentFunctions { 
 	public: 
 		static void register_intersection(PRegObj r, PSeg s1, PSeg s2, int4 nInt, TPlaneVect* points); 
 		static int4 __FindAndRegIPoints(PSeg s1, PSeg s2, PRegObj reg_obj); 
 		static bool __Below(REAL x, PSeg s1, PSeg s2); // ... other SHF implementations };
-'''
+```
 
 This allows using segment types like `TLineSegment1`, `TLineSegment2`, `TArcSegment` with the old implementation by providing wrapper functions.
 
@@ -146,7 +146,7 @@ This allows using segment types like `TLineSegment1`, `TLineSegment2`, `TArcSegm
   - Collection creation: `create_test_collection`, `delete_test_collection`
 
 ### Public Method Signature
-'''
+```
 // Trivial and simple sweep 
 void trivial(uint4 n, PSeg sgm[]); 
 void simple_sweep(uint4 n, PSeg Scoll[]);
@@ -158,7 +158,7 @@ void balaban_optimal(uint4 n, PSeg _Scoll[]);
 void fast_parallel(uint4 n, PSeg _Scoll[], int4 n_threads, PRegObj add_reg[]);
 // Bentley & Ottmann 
 void bentley_ottmann(uint4 n, PSeg _Scoll[]);
-'''
+```
 
 
 ## Comparison with New Implementation
