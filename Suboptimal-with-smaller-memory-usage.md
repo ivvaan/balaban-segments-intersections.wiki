@@ -68,10 +68,8 @@ Takes merging segments from the end from first to last (from  L[L_len-cur_Size] 
 Places merged segments from begin in normal order (From L[0] to L[new_Size-1]). 
 Set `from_begin == true` aftermath 
 
-All anothe functions are adopted to this alternating mechanics.
+All another functions are adopted to this alternating mechanics.
 
-
-**Termination**: When `L_size == 0` after deletion, always reset `from_begin = true`.
 
 ## Memory Layout Example
 
