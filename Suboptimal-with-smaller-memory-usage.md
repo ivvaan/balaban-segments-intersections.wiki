@@ -97,7 +97,7 @@ Q array: [q0 q1] (staircase q0 q1 )
 | Aspect | Value |
 |--------|-------|
 | **Time Complexity** | O(N log² N + K) |
-| **Space Complexity** | reduces |
+| **Space Complexity** | Reduced |
 | **Memory Saved** | ~4N bytes (one `int4*` array) |
 | **Cache Locality** | Slightly reduced (alternating access patterns) |
 | **Code Complexity** | Higher (direction tracking) |
