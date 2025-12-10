@@ -1,25 +1,255 @@
-New implementation uses template base approach to supply segments handling functions (SHF). Thus, the SHF has compile time linkage and duck typing. As a result, they called faster. To use new implementation it needs to implement Segment Collection interface. This interface provide an abstraction of segments array with N segments. So segments are enumerated 0..N-1 and accessed by number. Segment's ends also have enumeration and also accessed by number. You can imagine that segment i has endpoints 2i and 2i+1, although more complex schemes may be used. It is important that from segment number it is possible to get endpoints numbers and from endpoint number it is possible to define is it begin or end endpoint and to define the segment number.  
-Other SHF (all values below started from # is integer numbers):
-1. Set current vertical stripe by left #p1 and right #p2 endpoints [#p1,#p2]
-1. Check if the segment #s1 is below #s2 on vertical line passing through left endpoint #p1 of the current vertical stripe
-1. Check if the segment #s1 is below #s2 on vertical line passing through right endpoint #p2 of the current vertical stripe
-1. Set endpoint #p as current
-1. Check if segment #s is under current endoint
-1. Get sorted (along "X coordinate") array of all endpoints numbers.
-1. Set segment #s as current
-1. Find and register intersections of segment #s with current segment
-1. Find and register intersections of segment #s with current segment if we knew for advance that they lies on some vertical line 
-1. Find and register intersections of segment #s with current segment in current vertical stripe  
-1. Check if segment #s have an intersection with current segment in the current vertical stripe  
+# New Implementation (Template-Based)
 
-New implementation implements following algorithms:
-1. Trivial; uses segments handling functions (SHF) 7,8
-1. Simple plane sweep; uses SHF 6,7,9
-1. Balaban sub optimal; uses SHF 1-7,10
-1. Balaban optimal; uses SHF 1-7,10,11 
-1. Balaban sub optimal parallel; uses SHF 1-7,10
-1. Balaban sub optimal with smaller memory usage; uses SHF 1-7,10
+## Overview
 
-This algorithm's implementations manipulates only by integer numbers of segments and endpoints so it can successfully process degenerate cases IF SHF CORRECTLY IMPLEMENTS DEGENERATE CASE SITUATIONS.
+The new implementation uses a **template-based approach** to segment handling. Unlike the old function-pointer design, segment handling functions (SHF) have **compile-time linkage** through duck typing. This enables compile-time optimization and inlining, resulting in **significantly faster code generation** compared to runtime function pointer indirection.
 
-Once again: we have the algorithm's implementation and SHF implementation and to handle degenerate cases we need to change SHF only i.e. implementation of Segment Collection interface.
+### Key Design Principles
+
+1. **Template-based segment collections**: Segments are accessed through a template interface, not opaque `void*` pointers
+2. **Duck typing**: The algorithm works with any type that implements the required interface
+3. **Compile-time optimization**: Inlining and specialization produce faster, tighter code
+4. **Degenerate case handling at collection level**: The segment collection interface handles all edge cases, leaving algorithm code unchanged
+
+## Segment Collection Interface (SegmentsColl)
+
+To use the new implementation, you must implement a segment collection class that provides the following interface. The template parameter is the type of intersection registrator used for reporting results.
+
+### Endpoint and Segment Enumeration
+
+**Endpoints** are numbered sequentially from `0` to `2N-1`, where N is the number of segments. **Segments** are numbered from `0` to `N-1`. The relationship between segments and endpoints depends on the implementation:
+
+- **Example (CLine1SegmentCollection)**: Segment `i` has endpoints `2i` (begin) and `2i+1` (end)
+- **Example (CArcSegmentCollection)**: Segment `i` has endpoints `3i`, `3i+1`, `3i+2`, etc.
+
+**Critical requirement**: The segment collection must provide static methods `get_segm(endpoint_num)` and `is_last(endpoint_num)` to convert between endpoints and segment numbers.
+
+### Segment Handling Function Methods
+
+The segment collection must implement the following methods:
+
+| # | Method Signature | Purpose |
+|---|------------------|---------|
+| 1 | `void SetCurStripe(uint4 left, uint4 right)` | Set current vertical stripe bounds using left and right endpoint numbers |
+| 2 | `bool LBelow(int4 s1, int4 s2)` | Check if segment **s1** is below **s2** on the **left** vertical line (at left bound of stripe) |
+| 3 | `bool RBelow(int4 s1, int4 s2)` | Check if segment **s1** is below **s2** on the **right** vertical line (at right bound of stripe) |
+| 4 | `void SetCurPoint(uint4 p)` | Set **p** (endpoint number) as current point |
+| 5 | `bool UnderCurPoint(int4 s)` | Check if segment **s** is under the current point |
+| 6 | `void PrepareEndpointsSortedList(uint4* epoints)` | Get sorted array of all endpoint numbers (by X-coordinate) |
+| 7 | `void SetCurSeg(uint4 s)` | Set segment **s** as current segment |
+| 8 | `bool TrivCurSegIntWith(int4 s)` | Find and register intersections of current segment with **s** (trivial check: only endpoints involved) |
+| 9 | `bool SSCurSegIntWith(int4 s)` | Find and register intersections of current segment with **s** (simple sweep: full segment overlap check) |
+| 10 | `bool FindCurSegIntUpWith(int4 s)` | Find and register intersections with **s** **above** current position in current stripe |
+| 11 | `bool FindCurSegIntDownWith(int4 s)` | Find and register intersections with **s** **below** current position in current stripe |
+| 12 | `bool IsIntersectsCurSegUp(int4 s)` | Check if current segment intersects **s** **above** (no registration) |
+| 13 | `bool IsIntersectsCurSegDown(int4 s)` | Check if current segment intersects **s** **below** (no registration) |
+| 14 | `void SetCurSegCutBE(uint4 s)` | Set segment **s** and clip it to current stripe bounds (both ends clipped) |
+| 15 | `void SetCurSegCutBeg(uint4 s)` | Set segment **s** and clip it to stripe's left bound |
+| 16 | `void SetCurSegCutEnd(uint4 s)` | Set segment **s** and clip it to stripe's right bound |
+| 17 | `void SetCurSegAndPoint(uint4 s)` | Set segment **s** and its begin point as current |
+| 18 | `void SortAt(uint4 pt, uint4 n, int4* L)` | Sort array **L** (of **n** segments) using **pt** (endpoint number) as comparison vertical line |
+| 19 | `uint4 GetSegmNumb()` | Return total number of segments |
+| 20 | `IntersectionRegistrator* GetRegistrator()` | Return pointer to registrator object |
+| 21 | `void SetRegistrator(IntersectionRegistrator* r)` | Set registrator object |
+| 22 | `uint4 get_sentinel(bool is_top)` | Get sentinel value for top or bottom sentinel (if supported) |
+
+### Static and Compile-Time Information
+
+The segment collection must also provide:
+```
+// Static constant indicating if segments are lines (allows optimizations) 
+static constexpr bool is_line_segments = true/false;
+// Static methods for endpoint-segment conversion 
+static bool is_last(uint4 endpoint_num); 
+static uint4 get_segm(uint4 endpoint_num);
+```
+
+
+## Provided Segment Collection Implementations
+
+The library provides complete implementations for common segment types in the following files:
+
+### `CLine1SegmentCollection<IntersectionRegistrator>`
+
+**Header**: `lines1_collection.h`
+
+Implements line segments using **vector representation**: `(origin, shift)` where the segment goes from `origin` to `origin + shift`.
+
+**Optimizations**:
+- Compile-time y-value caching when intersection points not needed
+- Y-coordinate comparison without computing actual intersections
+- Endpoint encoding: segment `i` has endpoints `2i` (begin) and `2i+1` (end)
+
+### `CLine2SegmentCollection<IntersectionRegistrator>`
+
+**Header**: `lines2_collection.h`
+
+Implements line segments using **coefficient representation**: `y = a*x + b, x1 ≤ x ≤ x2`.
+
+**Characteristics**:
+- Faster Y-at-X computation (single multiplication)
+- Fast GetX(pt) just take an element from an array
+- Simpler intersection testing (linear equation solving)
+- Endpoint encoding: segment `i` has endpoints `4i` (begin) and `4i+2` (end)
+
+### `CArcSegmentCollection<IntersectionRegistrator>`
+
+**Header**: `arcs_collection.h`
+
+Implements **circular arc segments** (portions of circles).
+
+**Characteristics**:
+- Non-line segments, allowing multiple intersections
+- Fast GetX(pt) just take an element from an array
+- Used for `is_line_segments = false` specialization
+- Endpoint encoding: segment `i` has endpoints `6i` (begin) and `6i+3` (end)
+
+### `CGraphSegmentCollection<IntersectionRegistrator>`
+
+**Header**: `graph_collection.h`
+
+Implements **polygon edge sequences** (graph cycles/polylines).
+
+**Characteristics**:
+- Segments are edges connecting consecutive vertices
+- Useful for testing on geometric graphs
+- Dynamic vertex position queries
+- Example of some degenerate cases (several segments have common endpoint) processing
+
+## Algorithms and Their Method Requirements
+
+The new implementation provides the following algorithms, each using specific segment collection methods:
+
+### Simple Algorithms
+
+| Algorithm | Class | Methods Used | Note |
+|-----------|-------|--------------|------|
+| **Trivial** | `CTrivialIntFinder` | 7, 8, 22 | Tests all O(N²) segment pairs |
+| **Simple Plane Sweep** | `CSimpleSweepIntFinder` | 6, 7, 9, 22 | Maintains active segment set |
+
+### Balaban-Based Algorithms
+
+| Algorithm | Class | Methods Used | Complexity | Note |
+|-----------|-------|------------|-----------|------|
+| **Fast (Suboptimal)** | `CFastIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | Divide-and-conquer with segment bubbling |
+| **Optimal** | `COptimalIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | With staircase inheritance |
+| **Memory-Saving** | `CMemSaveIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | Minimized memory footprint |
+| **Parallel Fast** | `CFastIntFinder::find_intersections()` | 1-7, 10-18, 22, 23 | O(N log N + K) per thread | Multi-threaded stripe processing |
+
+## Class Hierarchy
+```
+CommonImpl (base implementation with FindR, Split, Merge, InsDel) 
+		↓ 
+		CFastIntFinder (suboptimal divide-and-conquer) 
+				↓ 
+				COptimalIntFinder (optimal with staircase inheritance)
+```
+
+**CommonImpl** contains the core algorithm logic, which is inherited and specialized by the faster and optimal variants.
+
+## Degenerate Case Handling
+
+One of the **major advantages** of the new implementation is elegant handling of degenerate cases:
+
+### Examples of Degenerate Cases
+
+- Segments with coinciding endpoints
+- Overlapping or collinear segments
+- Segments touching at a single point
+- Segments with identical geometry
+
+### How Degenerate Cases Are Handled
+
+**The key insight**: The algorithm implementation works **only with integer indices** (segment and endpoint numbers). All geometric details are delegated to the segment collection interface.
+
+**Consequence**: To handle degenerate cases:
+1. Modify the segment collection's comparison methods (`LBelow`, `RBelow`, `UnderCurPoint`)
+2. Modify intersection testing methods (`FindCurSegIntUpWith`, `FindCurSegIntDownWith`)
+3. Algorithm code remains **completely unchanged**
+
+**Example**: To handle overlapping collinear segments:
+- Override `LBelow()` to return a consistent ordering (e.g., by segment ID)
+- Override `UnderCurPoint()` to use a tiebreaker
+- No changes needed in `Split`, `Merge`, `FindR`, or any algorithm logic
+
+This is **far more maintainable** than the old approach where algorithm implementations themselves must change.
+
+## Code Pointers
+
+### Core Framework Files
+
+- **Base class**: `CommonImpl` in `new_int_finder.h`
+  - Contains: `FindR`, `Split`, `Merge`, `InsDel`, `SearchInStrip`
+  - Algorithm-independent core logic
+
+- **Fast variant**: `CFastIntFinder` in `fast_finder.h`
+  - Extends: `CommonImpl`
+  - Implements: `Split4LineSeg`, `Split4NonLineSeg`, `Merge`, `SearchInStrip`
+
+- **Optimal variant**: `COptimalIntFinder` in `optimal_finder.h`
+  - Extends: `CFastIntFinder`
+  - Adds: `Split` with staircase inheritance, `FindIntI` for internal intersections
+  - Implements: Optimal-specific recursion logic
+
+### Segment Collection Implementations
+
+- **Line segments (vector form)**: `CLine1SegmentCollection<T>` in `lines1_collection.h`
+- **Line segments (coefficient form)**: `CLine2SegmentCollection<T>` in `lines2_collection.h`
+- **Arc segments**: `CArcSegmentCollection<T>` in `arcs_collection.h`
+- **Graph segments**: `CGraphSegmentCollection<T>` in `graph_collection.h`
+
+### Integration Point
+
+**File**: `test_coll.cpp` / `test_coll.h`
+- Functions: `find_int<Counter>()`, `_find_int<Counter>()`
+- Purpose: Template instantiation and algorithm dispatch
+
+## Comparison with Old Implementation
+
+| Aspect | Old (Function-Pointer) | New (Template-Based) |
+|--------|------------------------|----------------------|
+| **Abstraction** | `void*` pointers with function pointers | Template duck-typing |
+| **Linkage** | Runtime (function pointers) | Compile-time (templates) |
+| **Optimization** | Limited (can't inline across boundaries) | Full (compiler optimizes entirely) |
+| **Degenerate cases** | Requires algorithm changes | Handle in segment collection only |
+| **Compilation** | Fast (minimal templates) | Slower (template instantiation) |
+| **Resulting code size** | Smaller (shared code) | Larger (specialized code) |
+| **Runtime performance** | Slower (indirection) | Faster (inlined, optimized) |
+| **Type safety** | Lost with `void*` | Full compile-time checking |
+
+## Using the New Implementation
+
+### Basic Usage
+```
+// Create segment collection 
+CLine1SegmentCollection<SimpleCounter> coll(n_segments, segment_data, registrator);
+// Find intersections using fast algorithm 
+CFastIntFinder finder; 
+finder.prepare_ends(coll); 
+finder.find_intersections(coll);
+// Results are available via registrator object
+```
+
+### With Different Algorithms
+```
+// Simple sweep 
+CSimpleSweepIntFinder simple; 
+simple.find_intersections(coll);
+// Optimal algorithm 
+COptimalIntFinder optimal; 
+optimal.prepare_ends(coll); 
+optimal.find_intersections(coll);
+// Parallel version 
+CFastIntFinder parallel; 
+parallel.prepare_ends(coll); 
+parallel.find_intersections(coll, n_threads, registrators);
+
+```
+
+## Related Documentation
+
+- [Old Implementation](Old-implementation) — function-pointer based alternative
+- [Fast Algorithm](Fast-algorithm) — suboptimal divide-and-conquer
+- [Optimal Algorithm](Optimal-algorithm) — optimal with staircase inheritance
+- [Simple Plane Sweep](Simple-plane-sweep) — classical sweep-line approach
+- [Trivial Algorithm](Trivial-algorithm) — baseline O(N²) approach
