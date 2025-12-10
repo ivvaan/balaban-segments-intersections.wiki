@@ -248,7 +248,7 @@ parallel.find_intersections(coll, n_threads, registrators);
 ## Related Documentation
 
 - [Old Implementation](Old-implementation) — function-pointer based alternative
-- [Fast Algorithm](Fast-algorithm) — suboptimal divide-and-conquer
+- [Suboptimal Algorithm](Suboptimal-algorithm) — core Balaban algorithm
 - [Optimal Algorithm](Optimal-algorithm) — optimal with staircase inheritance
 - [Simple Plane Sweep](Simple-plane-sweep) — classical sweep-line approach
 - [Trivial Algorithm](Trivial-algorithm) — baseline O(N²) approach
