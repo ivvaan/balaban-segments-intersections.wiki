@@ -39,7 +39,7 @@ The segment collection must implement the following methods:
 | 7 | `void SetCurSeg(uint4 s)` | Set segment **s** as current segment |
 | 8 | `bool TrivCurSegIntWith(int4 s)` | Find and register intersections of current segment with **s** (trivial check: only endpoints involved) |
 | 9 | `bool SSCurSegIntWith(int4 s)` | Find and register intersections of current segment with **s** (simple sweep: full segment overlap check) |
-| 10 | `bool FindCurSegIntUpWith(int4 s)` | Find and register intersections with **s** **above** current position in current stripe. Overload FindCurSegIntUpWith(int4* s, int4* last) - same for segments from s to last |
+| 10 | `bool FindCurSegIntUpWith(int4 s)` `FindCurSegIntUpWith(int4* s, int4* last)` | Find and register intersections with **s** **above** current position in current stripe. Second overload - same for segments from s to last |
 | 11 | `bool FindCurSegIntDownWith(int4 s)` | Find and register intersections with **s** **below** current position in current stripe |
 | 12 | `bool IsIntersectsCurSegUp(int4 s)` | Check if current segment intersects **s** **above** (no registration) |
 | 13 | `bool IsIntersectsCurSegDown(int4 s)` | Check if current segment intersects **s** **below** (no registration) |
