@@ -67,7 +67,7 @@ seg_int -a133 -sl -dr -rc -i2 -n70000 -e
 **Parameters**:
 - `-a133`: Run both trivial (`1`), Fast (`4`), and mem_save(`128`)
 - `-e`: Enable Intersection Check Time (ICT) output
-- `-sl -dr -rc -i2 -n70000`: Line segments, random distribution, registration - just count, new implementation, 70,000 segments
+- `-sl -dr -rc -i2 -n70000`: Line segments, [random distribution](Random-distribution), registration - just count, new implementation, 70,000 segments
 
 ### Interpreting ICT Results
 
@@ -75,9 +75,9 @@ seg_int -a133 -sl -dr -rc -i2 -n70000 -e
 
 | ICT Value | Meaning |
 |-----------|---------|
-| **ICT < 1.0** | 🎉 **"Fantastic" efficiency** — finding intersections faster than checking given by an oracle list of intersecting pairs |
-| ICT = 1.0 | Still "Fantastic" (equivalent to checking given by an oracle list of intersecting pairs ) |
-| ICT > 1.0 | Baseline: Less efficient than checking given by an oracle list of intersecting pairs |
+| **ICT < 1.0** | 🎉 **"Fantastic" efficiency** — finding intersections faster than checking somehow given a list of intersecting pairs |
+| ICT = 1.0 | Still "Fantastic" (equivalent to  checking somehow given a list of intersecting pairs ) |
+| ICT > 1.0 | Baseline: Less efficient than checking somehow given a list of intersecting pairs |
 
 ### Expected Output
 
@@ -109,7 +109,7 @@ The magic comes from the **combination of three hardware phenomena**:
 ## A Caveat: 100% Intersections Break the Magic
 
 This fantastic speedup applies even to very dense intersection distributions. 
-Namely, it works up to 99% of all the pairs intersects but not 100%.
+Namely, it works up to 99% or even more of all the pairs intersects but not 100%.
 
 When every segment intersects every other segment (e.g., `-dc` flag for circular distribution):
 
@@ -119,6 +119,57 @@ When every segment intersects every other segment (e.g., `-dc` flag for circular
 
 
 **Why?** When K = N²/2, there's no opportunity to skip checks. Cache and branch prediction provide no benefit.
+### Test
+
+100% intersections
+```
+seg_int -a133 -sl -dc -rc -i2 -n70000 -e
+```
+**Parameters**:
+- `-a133`: Run both trivial (`1`), Fast (`4`), and mem_save(`128`)
+- `-e`: Enable Intersection Check Time (ICT) output
+- `-sl -dc -rc -i2 -n70000`: Line segments, [circle distribution](Circle-distribution), registration - just count, new implementation, 70,000 segments
+
+#### Expected Output
+
+```
+new implementation testing... ************************************************
+alg=fast 'no R'; inters. numb=   2449965000; exec time=4.85172;
+alg=fast; inters. numb=   2449965000; exec time=4.83509;
+alg=trivial; inters. numb=   2449965000; exec time=4.48571;
+
+trivial alg made    2449965000 intersection checks
+one intersection check takes  1.831 ns, let's use intersection check time (ICT) as a time unit
+
+trivial finds one intersection in  1.000 ICT
+fast finds one intersection in  1.078 ICT
+fast 'no R' finds one intersection in  1.082 ICT
+```
+
+Close to 100% intersections
+```
+seg_int -a133 -sl -dp -p1000 -rc -i2 -n70000 -e
+```
+**Parameters**:
+- `-a133`: Run both trivial (`1`), Fast (`4`), and mem_save(`128`)
+- `-e`: Enable Intersection Check Time (ICT) output
+- `-sl -dp -p1000 -rc -i2 -n70000`: Line segments, [parameter p=1000 distribution](Param-distribution), registration - just count, new implementation, 70,000 segments
+
+#### Expected Output
+
+```
+new implementation testing... ************************************************
+alg=fast 'no R'; inters. numb=   2446297789; exec time=4.76325;
+alg=fast; inters. numb=   2446297789; exec time=2.63807;
+alg=trivial; inters. numb=   2446297789; exec time=4.45013;
+
+trivial alg made    2449965000 intersection checks
+one intersection check takes  1.816 ns, let's use intersection check time (ICT) as a time unit
+
+trivial finds one intersection in  1.001 ICT
+fast finds one intersection in  0.594 ICT
+fast 'no R' finds one intersection in  1.072 ICT
+```
 
 ## Summary
 
