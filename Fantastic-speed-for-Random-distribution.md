@@ -52,7 +52,8 @@ The hierarchical divide-and-conquer approach creates:
 
 ## The Key Insight
 
-**The trivial algorithm is not memory-optimal or cache-aware; it's just simple.** Once you organize the computation to reduce cache misses and branch mispredictions, you can exceed the theoretical limit.
+**The trivial algorithm is not memory-optimal or cache-aware; it's just simple.** Once you organize the computation to reduce cache misses and branch mispredictions, you can exceed the theoretical limit based purely on *intersection count*.
+
 This is a perfect example of how **algorithmic complexity theory** (which counts operations) and **real-world performance** (which depends on hardware characteristics) can diverge dramatically.
 
 ## Validation: Measuring "Fantastic" Efficiency
