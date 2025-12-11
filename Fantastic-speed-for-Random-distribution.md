@@ -106,17 +106,19 @@ The magic comes from the **combination of three hardware phenomena**:
 2. **Temporal locality**: Each stripe's data is reused multiple times before being evicted from cache
 3. **Predictable control flow**: Reduced branch mispredictions eliminate pipeline flushes
 
-## A Caveat: Dense Intersections Break the Magic
+## A Caveat: 100% Intersections Break the Magic
 
-This fantastic speedup applies **to not very dence intersection distributions**. 
-Namely if 75% or less pairs intersects.
+This fantastic speedup applies even to very dense intersection distributions. 
+Namely, it works up to 99% of all the pairs intersects but not 100%.
 
-When **every segment intersects every other segment** (e.g., `-dc` flag for circular distribution):
+When every segment intersects every other segment (e.g., `-dc` flag for circular distribution):
+
 - All algorithms must check all pairs anyway
 - Trivial algorithm becomes competitive
-- Balaban's algorithms lose their advantage
+- Balaban's algorithms lose their advantage (although only a few percent). 
 
-**Why?** When K ≈ N²/2, there's no opportunity to skip checks. Cache and branch prediction provide no benefit.
+
+**Why?** When K = N²/2, there's no opportunity to skip checks. Cache and branch prediction provide no benefit.
 
 ## Summary
 
