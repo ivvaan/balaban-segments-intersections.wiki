@@ -122,7 +122,7 @@ When every segment intersects every other segment (e.g., `-dc` flag for circular
 
 100% intersections
 ```
-seg_int -a133 -sl -dc -rc -i2 -n70000 -e
+seg_int -a7 -sl -dc -rc -i2 -n70000 -e
 ```
 **Parameters**:
 - `-a7`: Run  [Trivial](Trivial-algorithm) (`1`), [Simple sweep](Simple-plane-sweep) (`2`), and [Fast](Suboptimal-algorithm) (`4`) 
@@ -146,7 +146,7 @@ fast finds one intersection in  1.071 ICT
 
 Close to 100% intersections
 ```
-seg_int -a133 -sl -dp -p1000 -rc -i2 -n70000 -e
+seg_int -a7 -sl -dp -p1000 -rc -i2 -n70000 -e
 ```
 **Parameters**:
 - `-a7`: Run  [Trivial](Trivial-algorithm) (`1`), [Simple sweep](Simple-plane-sweep) (`2`), and [Fast](Suboptimal-algorithm) (`4`) 
