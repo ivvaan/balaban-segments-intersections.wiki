@@ -54,7 +54,7 @@ of totally **n** segments
 
 **Practical note**: 
 - Cases where **n** > 4 segments occur **extremely rarely** during normal execution
-- Cases with **n** ≈ **N** (total segments number) only happen in specially constructed distributions (e.g., [Circul](Circle-distribution.md))
+- Cases with **n** ≈ **N** (total segments number) only happen in specially constructed distributions (e.g., [Circle](Circle-distribution.md))
 - Therefore, the quicksort provides quite a bit of a speed up in practice
 
 ### For Line Segments (`SearchInStripLineSeg` see fast_finder.h)
@@ -88,7 +88,7 @@ previously resorted segments **q** acoording to **<_l** (**q <_l s**).
 - **The reordering process itself discovers all intersections**
 
 Once again, the Algorithm uses intersection detection as vertical order reversal detection.
-Interestingly, the [Intersecting-pairs-only](Intersecting-pairs-only.md) modification does the opposite: 
+Interestingly, the [Intersecting-pairs-only](Intersecting-pairs-only-algorithm.md) modification does the opposite: 
 by caching the Y coordinates of the segments on the strip's right boundary, the intersection-finding 
 procedure is seamlessly replaced by an equivalent fast **<_r** comparison.
 
