@@ -12,21 +12,21 @@ The `SearchInStrip` procedure is the **terminal (base) procedure** of the recurs
 
 Given an **ordered set L** of segments crossing the left boundary of the current stripe, sorted by their vertical ordering at the left edge (denoted as **<_l**):
 
-**Find** all intersection points within the stripe **AND** reorder L according to the vertical ordering at the right stripe boundary (denoted as **<_r**).
+**Find** all intersection points within the stripe **and** reorder L according to the vertical ordering at the right stripe boundary (denoted as **<_r**).
 
 The resulting reordered set is denoted as **R**.
 
-**Key insight**: The vertical ordering at the right boundary of the current stripe equals the vertical ordering at the left boundary of the next stripe.
+The vertical ordering at the right boundary of the current stripe **R** equals the vertical ordering at the left boundary of the next stripe **L**.
 
 ## Two Implementation Paths
 
-The implementation splits into **two fundamentally different approaches** depending on segment type:
+The implementation is optimized into **two different functions** depending on segment type:
 
-### For Non-Line Segments (Arcs and Curves)
+### For Non-Line Segments (`SearchInStripNonLineSeg` see fast_finder.h)
 
-**Early Approach** (original research-based implementation):
+**Early Approach** (original paper-based implementation):
 
-Used the same recursive logic as higher recursion levels, but **without stripe subdivision**:
+Used the same recursive logic as higher recursion levels, but without stripe subdivision:
 
 1. Extract a "staircase" D from L (a subset of segments used for intersection detection)
 2. Find all intersections between D and remaining segments L'
@@ -44,20 +44,20 @@ Replaced recursion with iteration and eliminated the merge step:
 **Step 2: Eliminate merge phase**
 - After all iterations, the result consists of **multiple ordered subsequences** (one per staircase)
 - These subsequences are individually sorted by **<_r**, but not globally ordered
-- **Solution**: Apply a single **quicksort** instead of merging m ordered sequences 
-of totally n segments
+- **Solution**: Apply a single **quicksort** instead of merging **m** ordered sequences 
+of totally **n** segments
 
 **Trade-off**: 
-- **Old**: O(m n) - n merge of pre-sorted sequences O(n) each
-- **New**: O(n log n) quicksort (suboptimal sorting, but no merge overhead)
-- **Net result**: Still faster due to elimination of complex merge logic and staircase management
+- **Old**: O(**m n**) - **n** merge of pre-sorted sequences O(**n**) each
+- **New**: O(**n** log **n**) quicksort (suboptimal sorting, but no merge overhead)
+- **Net result**: Faster due to elimination of complex merge logic and staircase management
 
 **Practical note**: 
 - Cases where n > 4 segments occur **extremely rarely** during normal execution
-- Cases with n ≈ N (total segments number) only happen in specially constructed distributions (e.g., `circle`)
+- Cases with n ≈ N (total segments number) only happen in specially constructed distributions (e.g., [Circul](Circle-distribution.md))
 - Therefore, the quicksort provides quite a bit of a speed up in practice
 
-### For Line Segments (Optimal Implementation)
+### For Line Segments (`SearchInStripLineSeg` see fast_finder.h)
 
 **Key Mathematical Observation**:
 
@@ -89,7 +89,7 @@ previously resorted segments **q** acoording to **<_l** (**q <_l s**).
 
 Once again, the Algorithm uses intersection detection as vertical order reversal detection.
 Interestingly, the [Intersecting-pairs-only](Intersecting-pairs-only.md) modification does the opposite: 
-by caching the Y coordinates of the segments on the strip right boundary, the intersection finding 
+by caching the Y coordinates of the segments on the strip's right boundary, the intersection-finding 
 procedure is seamlessly replaced by an equivalent fast **<_r** comparison.
 
 ## Why SearchInStrip is Critical
@@ -105,8 +105,8 @@ Even small inefficiencies here accumulate to noticeable slowdowns across million
 
 ## Related Procedures
 
-- **Split()**: Splits (on the left strip boundary) currents set L on non-intersecting segment subsets - staircase and the rest L'
-- **Merge()**: Reverse Split (on the right strip boundary) 
+- **Split()**: Splits (on the left strip boundary) the current set L into non-intersecting segment subsets—the staircase and the rest, L'
+- **Merge()**: Reverse the Split (on the right strip boundary) 
 - **InsDel()**: Maintains active segment set as endpoints are encountered
 - **FindInt()**: Binary search for intersection location within staircase
 
