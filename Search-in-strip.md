@@ -54,7 +54,7 @@ of totally **n** segments
 
 **Practical note**: 
 - Cases where **n** > 4 segments occur **extremely rarely** during normal execution
-- Cases with **n** ≈ **N** (total segments number) only happen in specially constructed distributions (e.g., [Circle](Circle-distribution.md) f )
+- Cases with **n** ≈ **N** (total segments number) only happen in specially constructed distributions; e.g., [Circle](Circle-distribution.md) 
 - Therefore, the quicksort provides quite a bit of a speed up in practice
 
 ### For Line Segments (`SearchInStripLineSeg` see fast_finder.h)
