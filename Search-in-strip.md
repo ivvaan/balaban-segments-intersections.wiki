@@ -53,8 +53,8 @@ of totally **n** segments
 - **Net result**: Faster due to elimination of complex merge logic and staircase management
 
 **Practical note**: 
-- Cases where n > 4 segments occur **extremely rarely** during normal execution
-- Cases with n ≈ N (total segments number) only happen in specially constructed distributions (e.g., [Circul](Circle-distribution.md))
+- Cases where **n** > 4 segments occur **extremely rarely** during normal execution
+- Cases with **n** ≈ **N** (total segments number) only happen in specially constructed distributions (e.g., [Circul](Circle-distribution.md))
 - Therefore, the quicksort provides quite a bit of a speed up in practice
 
 ### For Line Segments (`SearchInStripLineSeg` see fast_finder.h)
