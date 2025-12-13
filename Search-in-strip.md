@@ -96,7 +96,7 @@ procedure is seamlessly replaced by an equivalent fast **<_r** comparison.
 
 ## Why SearchInStrip is Critical
 
-This procedure represents **the inner loop** of the entire algorithm:
+This procedure represents **the deepest recursion level** of the entire algorithm:
 
 - **Called frequently**: At every leaf of the recursion tree
 - **Heavily optimized**: Different implementations for line vs. non-line
