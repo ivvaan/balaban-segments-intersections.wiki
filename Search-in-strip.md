@@ -28,7 +28,7 @@ The implementation is optimized into **two different functions** depending on se
 
 Used the same recursive logic as higher recursion levels, but without stripe subdivision:
 
-1. Extract a "staircase" D from L (a subset of segments used for intersection detection)
+1. Extract a "ledder (staircase)" D from L (a subset of segments used for intersection detection)
 2. Find all intersections between D and remaining segments L'
 3. Recursively apply the procedure to L' to get R'
 4. Merge R' with D to produce final result R
@@ -42,7 +42,7 @@ Replaced recursion with iteration and eliminated the merge step:
 - **Benefit**: Lower memory usage, better compiler optimization opportunities
 
 **Step 2: Eliminate merge phase**
-- After all iterations, the result consists of **multiple ordered subsequences** (one per staircase)
+- After all iterations, the result consists of **multiple ordered subsequences** (one per ladder (staircase))
 - These subsequences are individually sorted by **<_r**, but not globally ordered
 - **Solution**: Apply a single **quicksort** instead of merging **m** ordered sequences 
 of totally **n** segments
@@ -50,7 +50,7 @@ of totally **n** segments
 **Trade-off**: 
 - **Old**: O(**m n**) - **n** merge of pre-sorted sequences O(**n**) each
 - **New**: O(**n** log **n**) quicksort (suboptimal sorting, but no merge overhead)
-- **Net result**: Faster due to elimination of complex merge logic and staircase management
+- **Net result**: Faster due to elimination of complex merge logic and ladder (staircase) management
 
 **Practical note**: 
 - Cases where **n** > 4 segments occur **extremely rarely** during normal execution
@@ -105,8 +105,8 @@ Even small inefficiencies here accumulate to noticeable slowdowns across million
 
 ## Related Procedures
 
-- **Split()**: Splits (on the left strip boundary) the current set L into non-intersecting segment subsets—the staircase and the rest, L'
+- **Split()**: Splits (on the left strip boundary) the current set L into non-intersecting segment subsets—the ladder (staircase) and the rest, L'
 - **Merge()**: Reverse the Split (on the right strip boundary) 
 - **InsDel()**: Maintains active segment set as endpoints are encountered
-- **FindInt()**: Binary search for intersection location within staircase
+- **FindInt()**: Binary search for intersection location within ladder (staircase)
 

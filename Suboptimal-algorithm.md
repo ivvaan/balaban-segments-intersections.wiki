@@ -38,7 +38,7 @@ begin
          return;                    //reorder L according to <r return.
 
   //Split stage
-  Split (L,Q,l,r) // split L into new staircase D (push to Q) and new L   
+  Split (L,Q,l,r) // split L into new ladder/staircase D (push to Q) and new L   
                   //find D vs L intersections 
 
   //Stripe division stage
@@ -50,7 +50,7 @@ begin
   TreeSearch(L,Q,m,r)
 
   //Merge stage
-  Merge(L,Q,l,r) // pop staircase D from Q, 
+  Merge(L,Q,l,r) // pop ladder/staircase D from Q, 
                  //find intersections with non-spanning segments  of L and D, 
                  //merge D and L (into R), swap R/L
 end
@@ -67,13 +67,13 @@ Key implementation notes and differences from the paper
 -----------------------------------------------------
 - The implementation omits the paper's explicit `I` set (internal segments) and
   replaces it with a *"bubbling up"* approach. When a segment `s` is inserted
-  into `L` (inside `InsDel`), it can be internal only for the current staircase
+  into `L` (inside `InsDel`), it can be internal only for the current staircase (ladder)
   or for staircases above it in the recursion stack. To locate those staircases
   efficiently the code keeps a linked stack of staircase descriptors:
   `ProgramStackRec` (see `new_int_finder.h` / `fast_finder.h` / `intersection_finder.h`).
 
 - Bubbling up is implemented by walking `ProgramStackRec` from the current
-  call upwards until the first staircase whose right bound exceeds `s`'s right
+  call upwards until the first staircase (ladder) whose right bound exceeds `s`'s right
   endpoint is found. From that point upward `s` is internal for each staircase,
   and the code searches intersections with each such staircase. This logic is
   implemented in `FindIntI` / `optFindIntI` (see `intersection_finder.cpp` and
@@ -130,7 +130,7 @@ Stripe subdivision strategy (practical tuning)
     repeating `Split` without subdividing may be profitable (and this actually boosts perfomance): the cost of `Split`
     can be amortized by the intersections it finds .
   - For distributions with very short segments (Short distribution), deep recursion
-    produces many empty staircases near the top of recursion; in such cases a
+    produces many empty staircases (ledders) near the top of recursion; in such cases a
     broader initial subdivision (e.g., 4 or more parts, up to 16 in practice)
     reduces recursion depth and improves throughput. The implementation measures
     and adapts using statistics collected in `prepare_ends` (average vertical
