@@ -79,7 +79,7 @@ s and q intersect in the strip  ⟺ q <_l s and s <_r q
 
 **Algorithm**:
 
-Simple **insertion sort** with intersection detection procedure as a comparison mechanism.
+Simple **[insertion sort](https://en.wikipedia.org/wiki/Insertion_sort)** with intersection detection procedure as a comparison mechanism.
 
 **How intersection sort works**:
 - We inserting segments in **<_l** order. So currently inserting segment is greater when all 
