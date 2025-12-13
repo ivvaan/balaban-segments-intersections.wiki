@@ -50,7 +50,7 @@ Replaced recursion with iteration and eliminated the merge step:
 of totally **n** segments
 
 **Trade-off**: 
-- **Old**: O(**m n**) - **n** merge of pre-sorted sequences O(**n**) each
+- **Old**: O(**m n**) - **m** merge of pre-sorted sequences O(**n**) each
 - **New**: O(**n** log **n**) quicksort (suboptimal sorting, but no merge overhead)
 - **Net result**: Faster due to elimination of complex merge logic and ladder (staircase) management
 
