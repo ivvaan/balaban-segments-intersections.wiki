@@ -1,5 +1,7 @@
 # SearchInStrip Procedure: Terminal Stage of the Algorithm
 
+**This article mostly cover [New inplementation](New-implementation)**
+
 ## Overview
 
 The `SearchInStrip` procedure is the **terminal (base) procedure** of the recursive Balaban algorithm. It executes at the deepest recursion levels when:
@@ -22,7 +24,7 @@ The vertical ordering at the right boundary of the current stripe **R** equals t
 
 The implementation is optimized into **two different functions** depending on segment type:
 
-### For Non-Line Segments (`SearchInStripNonLineSeg` see fast_finder.h)
+### For Non-Line Segments (`SearchInStripNonLineSeg` see new_int_finder.h)
 
 **Early Approach** (original paper-based implementation):
 
@@ -57,7 +59,7 @@ of totally **n** segments
 - Cases with **n** ≈ **N** (total segments number) only happen in specially constructed distributions (e.g., [Circle](Circle-distribution) )
 - Therefore, the quicksort provides quite a bit of a speed up in practice
 
-### For Line Segments (`SearchInStripLineSeg` see fast_finder.h)
+### For Line Segments (`SearchInStripLineSeg` see new_int_finder.h)
 
 **Key Mathematical Observation**:
 
