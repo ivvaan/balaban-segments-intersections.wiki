@@ -100,8 +100,6 @@ This procedure represents **the inner loop** of the entire algorithm:
 
 - **Called frequently**: At every leaf of the recursion tree
 - **Heavily optimized**: Different implementations for line vs. non-line
-- **Performance-critical**: Directly affects overall algorithm runtime
-- **Correctness-critical**: Must find ALL intersections without duplication
 
 Even small inefficiencies here accumulate to noticeable slowdowns across millions of calls.
 
