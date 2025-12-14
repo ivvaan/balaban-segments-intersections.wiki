@@ -86,7 +86,7 @@ The second loop iterates through all segments requiring processing:
 
 Finally, we decide whether to cut the current stripe or not by setting the `dont_cut_stripe` flag.
 
-*   **Criterion:** If $K > |L'|$ + 'cut_margin', set `dont_cut_stripe = true`.
+*   **Criterion:** If $K > |L'|$ + `cut_margin`, set `dont_cut_stripe = true`.
 *   **Logic:** `cut_margin` is a small number (experimentally, 24 works well). If we don't cut the stripe and run `Split` again, we incur costs proportional to $|L'|$ (due to the first loop over $L'$). The "revenue" is the found intersections. We estimate the revenue using $K$ (found this time). Thus, we avoid cutting if expected revenue covers expected costs with some margin.
 *   *Reminder:* $K$ (and $k$) is a fast estimate needed only for this decision; real intersections are found precisely by functions like `FindCurSegInt...`.
 
