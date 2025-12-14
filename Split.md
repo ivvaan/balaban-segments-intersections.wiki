@@ -145,8 +145,8 @@ the optimizations used in the current implementation.
 | **CFastIntFinder** | `Split()` | Dispatches to correct variant |
 | | `Split4LineSeg()` | ✓ | | Optimized for lines |
 | | `Split4NonLineSeg()` | | ✓ | Optimized for curves/arcs |
-| **CMemSaveIntFinder** | `Split()` | Both | | Memory-efficient ring buffer approach |
-| **CommonImpl** | `FindInt()` | Helper | Find K intersections in staircase |
+| **CMemSaveIntFinder** | `Split()` | Both | | Memory-efficient alternating "Head-Tail" approach |
+| **CommonImpl** | `FindInt()` | Both || Find intersections in staircase |
 
 ## Summary
 
