@@ -2,7 +2,7 @@
 
 The `Split` function detects the majority of intersections and consumes the largest portion of CPU time. For this reason, in the new implementation for the fast Balaban algorithm, it has been heavily optimized—especially for the case of straight-line segments. This may make the code difficult to perceive and somewhat convoluted.
 
-We will begin the analysis with the variant described in the article. The `Split` function in the memory-saving algorithm (see `mem_save_finder.h`, *Suboptimal Algorithm with Smaller Memory Usage*) and the `Split` function in `intersection_finder.cpp` (*Old-implementation*) are close to this description.
+We will begin the analysis with the variant described in the article. The `Split` function in the memory-saving algorithm (see `mem_save_finder.h`, [Suboptimal Algorithm with Smaller Memory Usage](Suboptimal-with-smaller-memory-usage) ) and the `Split` function (in `intersection_finder.cpp` [Old implementation](Old-implementation)) are close to this description.
 
 ## Prerequisites
 
