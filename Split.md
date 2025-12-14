@@ -13,13 +13,13 @@ We will begin the analysis with the variant described in the article. The `Split
 ## Objectives
 
 I.  **Split $L$ into:**
-    - A new set of Staircase $D$, placing its steps into $Q$ starting from the free position.
-    - A new array $L'$ while preserving order (the latter is easy if segments are processed in the order already existing in $L$).
+- A new set of Staircase $D$, placing its steps into $Q$ starting from the free position.
+- A new array $L'$ while preserving order (the latter is easy if segments are processed in the order already existing in $L$).
 
 II.  **Find intersections** between $D$ and $L'$.
 
 III.  **Estimate intersections ($K$):** Determine (approximately) the number of intersections $K$ found by the `Split` procedure to decide whether to split the stripe.
-    -*Note:* This stage is linked only to the decision of splitting the stripe; actual intersection finding occurs precisely and is derived from the algorithm via registration!
+-*Note:* This stage is linked only to the decision of splitting the stripe; actual intersection finding occurs precisely and is derived from the algorithm via registration!
 
 ## Algorithm Overview (Two-Phase Structure)
 
