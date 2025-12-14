@@ -26,17 +26,17 @@ Before calling `Split()`, the following conditions must be satisfied:
 
 ### Goals
 
-1. **Partition L** into:
+I. **Partition L** into:
    - **New staircase D**: Steps added to Q (starting from the free position)
    - **Remaining array L'**: Segments not part of the staircase (in original order)
 
-2. **Find intersections** between D and L'
+II. **Find intersections** between D and L'
 
-3. **Estimate K**: The **approximate** count of intersections found by `Split()`
+III. **Estimate K**: The **approximate** count of intersections found by `Split()`
    - Used only to decide whether to subdivide the stripe
    - **Actual intersection detection** happens precisely through segment collection callbacks
 
-4. **Set dont_cut_stripe flag**: Determine if stripe subdivision is needed
+VI. **Set dont_cut_stripe flag**: Determine if stripe subdivision is needed
 
 ---
 
