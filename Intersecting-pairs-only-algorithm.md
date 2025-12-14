@@ -43,6 +43,11 @@ In the [New](New-implementation) implementation, the concept is integrated as an
 - These cached Y-values are used for efficient intersection checks via coordinate comparisons instead of full intersection testing
 - Functions like `FindCurSegIntDownWith()`, `FindCurSegIntUpWith()` leverage these cached Y-values for fast checking
 
+### IMPORTANT!!!
+
+To correctly cache all nessesary segments `SetCurSegCutBE()` needs additional calls compared to non 
+caching situation. If you implement your own segment collection caching by `SetCurSegCutBE()` calls,
+**CYourCollection::get_coll_flag(_Coll_flags::needs_SetCurSegCutBE_at_start) must return _Coll_flag_state::state_true**
 
 ## Performance Characteristics
 
