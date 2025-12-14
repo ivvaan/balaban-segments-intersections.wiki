@@ -1,7 +1,3 @@
-Here is the translation of the text, formatted in GitHub Markdown for better structure and readability.
-
-***
-
 # Split Function Documentation
 
 The `Split` function detects the majority of intersections and consumes the largest portion of CPU time. For this reason, in the new implementation for the fast Balaban algorithm, it has been heavily optimized—especially for the case of straight-line segments. This may make the code difficult to perceive and somewhat convoluted.
