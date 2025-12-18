@@ -65,7 +65,6 @@ appropriate pairs found.
 
 **Advantages**:
 - Complex intersection checking (with point computation) is replaced with Y-coordinate comparisons
-- Reduces memory bandwidth and CPU operations per stripe
 - Particularly effective for dense segment configurations
 
 **Limitations**:
