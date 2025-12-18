@@ -6,11 +6,17 @@ This is a special optimized version of the Balaban algorithm that is capable of 
 
 ### Working Principle
 
+#### Y-order on the right boundary 
 To find intersecting pairs of line segments within a vertical stripe, it is possible to use the difference in Y-order of segments on the left and right boundaries of the stripe:
 
 - If two segments have the same Y-order on the left boundary of the stripe but different Y-order on the right boundary, then they must intersect within the stripe
 - This allows replacing a complex intersection checking function (containing dozens of operations) with simple Y-coordinate comparisons
 - Segments that maintain the same Y-order on both boundaries cannot intersect within the stripe
+
+#### Right end location
+- When searching for intersections of the current segment 
+["down the staircase"](Spllit), to check the intersection with the next stair it is enough to check that the rightmost point of 
+the segment in the strip (this can be the end of the segment or the point where it is cut off by the strip) lies below this stair.
 
 ## Implementation
 
