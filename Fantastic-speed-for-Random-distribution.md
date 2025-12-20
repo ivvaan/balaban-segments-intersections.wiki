@@ -4,7 +4,7 @@
 
 For **line segments with uniformly random endpoint distributions**, the Balaban fast algorithm achieves something remarkable:
 
-**7.4 times faster than the trivial algorithm** (on typical hardware, using flags `-a5 -sl -dr -rc -i2 -n70000 -e`).
+**7.4 times faster than the trivial algorithm** (on typical hardware, using flags `-a5 -sl -dr -rC -i2 -n70000 -e`).
 
 This is not just fast—it's *theoretically impossible* ... or is it?
 
@@ -62,12 +62,14 @@ This is a perfect example of how **algorithmic complexity theory** (which counts
 
 To verify this fantastic behavior, run the program with the `-e` flag and include the trivial algorithm:
 ```
-seg_int -a133 -sl -dr -rc -i2 -n70000 -e
+seg_int -a133 -sl -dr -rC -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a7`: Run  [Trivial](Trivial-algorithm) (`1`), [Simple sweep](Simple-plane-sweep) (`2`), and [Fast](Suboptimal-algorithm) (`4`) 
+- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`), and [Fast](Suboptimal-algorithm) (`4`),[Memory save](Suboptimal-with-smaller-memory-usage)  (128)
 - `-e`: Enable Intersection Check Time (ICT) output
-- `-sl -dr -rc -i2 -n70000`: Line segments, [random distribution](Random-distribution), registration - just count, new implementation, 70,000 segments
+- `-rC`: registration - just count, but using full scale intersection finding function 
+wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
+- `-sl -dr  -i2 -n70000`: Line segments, [random distribution](Random-distribution), new implementation, 70,000 segments
 
 ### Interpreting ICT Results
 
@@ -82,16 +84,16 @@ seg_int -a133 -sl -dr -rc -i2 -n70000 -e
 ### Expected Output
 
 ```
-alg=fast; inters. numb=    569882450; exec time=1.17906;
-alg=simple_sweep; inters. numb=    569882450; exec time=8.20933;
-alg=trivial; inters. numb=    569882450; exec time=13.31035;
+alg=fast 'no R'; inters. numb=    569882450; exec time=1.97797;
+alg=fast; inters. numb=    569882450; exec time=1.78674;
+alg=trivial; inters. numb=    569882450; exec time=13.27964;
 
 trivial alg made    2449965000 intersection checks
-one intersection check takes  5.433 ns, let's use intersection check time (ICT) as a time unit
+one intersection check takes  5.420 ns, let's use intersection check time (ICT) as a time unit
 
 trivial finds one intersection in  4.299 ICT
-simple_sweep finds one intersection in  2.652 ICT
-fast finds one intersection in  0.381 ICT
+fast finds one intersection in  0.578 ICT
+fast 'no R' finds one intersection in  0.640 ICT
 ```
 
 
@@ -108,7 +110,7 @@ The magic comes from the **combination of three hardware phenomena**:
 ## A Caveat: 100% Intersections Break the Magic
 
 This fantastic speedup applies even to very dense intersection distributions. 
-Namely, it works up to 99% or even more of all the pairs intersects but not 100%.
+Namely, it works up to 90% or even more of all the pairs intersects but not 100%.
 
 When every segment intersects every other segment (e.g., `-dc` flag for circular distribution):
 
@@ -117,55 +119,60 @@ When every segment intersects every other segment (e.g., `-dc` flag for circular
 - Balaban's algorithms lose their advantage (although only a few percent). 
 
 
-**Why?** When K = N²/2, there's no opportunity to skip checks. Cache and branch prediction provide no benefit.
+**Why?** When K = N²/2, there's no opportunity to skip checks. 
+Cache and branch prediction provide no benefit.
 ### Test
 
 100% intersections
 ```
-seg_int -a7 -sl -dc -rc -i2 -n70000 -e
+seg_int -a133 -sl -dc -rC -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a7`: Run  [Trivial](Trivial-algorithm) (`1`), [Simple sweep](Simple-plane-sweep) (`2`), and [Fast](Suboptimal-algorithm) (`4`) 
+- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`), and [Fast](Suboptimal-algorithm) (`4`),[Memory save](Suboptimal-with-smaller-memory-usage)  (128)
 - `-e`: Enable Intersection Check Time (ICT) output
-- `-sl -dc -rc -i2 -n70000`: Line segments, [circle distribution](Circle-distribution), registration - just count, new implementation, 70,000 segments
+- `-rC`: registration - just count, but using full scale intersection finding function 
+wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
+- `-sl -dc -i2 -n70000`: Line segments, [circle distribution](Circle-distribution), new implementation, 70,000 segments
 
 #### Expected Output
 
 ```
-alg=fast; inters. numb=   2449965000; exec time=4.66739;
-alg=simple_sweep; inters. numb=   2449965000; exec time=5.29599;
-alg=trivial; inters. numb=   2449965000; exec time=4.35879;
+alg=fast 'no R'; inters. numb=   2449965000; exec time=6.03657;
+alg=fast; inters. numb=   2449965000; exec time=5.97669;
+alg=trivial; inters. numb=   2449965000; exec time=4.37374;
 
 trivial alg made    2449965000 intersection checks
-one intersection check takes  1.779 ns, let's use intersection check time (ICT) as a time unit
+one intersection check takes  1.785 ns, let's use intersection check time (ICT) as a time unit
 
 trivial finds one intersection in  1.000 ICT
-simple_sweep finds one intersection in  1.215 ICT
-fast finds one intersection in  1.071 ICT
+fast finds one intersection in  1.366 ICT
+fast 'no R' finds one intersection in  1.380 ICT
 ```
 
-Close to 100% intersections
+Around 90% intersections (intersection persentage = 1 / ICT for trivial)
 ```
-seg_int -a7 -sl -dp -p1000 -rc -i2 -n70000 -e
+seg_int -a133 -sl -dp -p15 -rc -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a7`: Run  [Trivial](Trivial-algorithm) (`1`), [Simple sweep](Simple-plane-sweep) (`2`), and [Fast](Suboptimal-algorithm) (`4`) 
+- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`), and [Fast](Suboptimal-algorithm) (`4`),[Memory save](Suboptimal-with-smaller-memory-usage)  (128)
 - `-e`: Enable Intersection Check Time (ICT) output
-- `-sl -dp -p1000 -rc -i2 -n70000`: Line segments, [parameter p=1000 distribution](Param-distribution), registration - just count, new implementation, 70,000 segments
+- `-rC`: registration - just count, but using full scale intersection finding function 
+wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
+- `-sl -dp -p15 -i2 -n70000`: Line segments, [parameter p=15 distribution](Param-distribution), new implementation, 70,000 segments
 
 #### Expected Output
 
 ```
-alg=fast; inters. numb=   2446297789; exec time=2.58928;
-alg=simple_sweep; inters. numb=   2446297789; exec time=5.30556;
-alg=trivial; inters. numb=   2446297789; exec time=4.36163;
+alg=fast 'no R'; inters. numb=   2213963511; exec time=5.21218;
+alg=fast; inters. numb=   2213963511; exec time=5.00109;
+alg=trivial; inters. numb=   2213963511; exec time=5.64868;
 
 trivial alg made    2449965000 intersection checks
-one intersection check takes  1.780 ns, let's use intersection check time (ICT) as a time unit
+one intersection check takes  2.306 ns, let's use intersection check time (ICT) as a time unit
 
-trivial finds one intersection in  1.001 ICT
-simple_sweep finds one intersection in  1.218 ICT
-fast finds one intersection in  0.595 ICT
+trivial finds one intersection in  1.107 ICT
+fast finds one intersection in  0.980 ICT
+fast 'no R' finds one intersection in  1.021 ICT
 ```
 
 ## Summary
