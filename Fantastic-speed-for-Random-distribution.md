@@ -149,7 +149,7 @@ fast finds one intersection in  1.366 ICT
 fast 'no R' finds one intersection in  1.380 ICT
 ```
 
-Around 90% intersections (intersection persentage = 1 / ICT for trivial)
+Around 90% intersections (intersection persentage = 1 / # ICT for trivial)
 ```
 seg_int -a133 -sl -dp -p15 -rc -i2 -n70000 -e
 ```
