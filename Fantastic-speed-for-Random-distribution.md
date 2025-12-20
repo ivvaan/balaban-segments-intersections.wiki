@@ -65,7 +65,7 @@ To verify this fantastic behavior, run the program with the `-e` flag and includ
 seg_int -a133 -sl -dr -rC -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`), and [Fast](Suboptimal-algorithm) (`4`),[Memory save](Suboptimal-with-smaller-memory-usage)  (128)
+- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`),  [Fast](Suboptimal-algorithm) (`4`), and [Memory save](Suboptimal-with-smaller-memory-usage)  (128)
 - `-e`: Enable Intersection Check Time (ICT) output
 - `-rC`: registration - just count, but using full scale intersection finding function 
 wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
@@ -128,7 +128,7 @@ Cache and branch prediction provide no benefit.
 seg_int -a133 -sl -dc -rC -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`), and [Fast](Suboptimal-algorithm) (`4`),[Memory save](Suboptimal-with-smaller-memory-usage)  (128)
+- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`),  [Fast](Suboptimal-algorithm) (`4`), and [Memory save](Suboptimal-with-smaller-memory-usage)  (128)
 - `-e`: Enable Intersection Check Time (ICT) output
 - `-rC`: registration - just count, but using full scale intersection finding function 
 wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
@@ -154,7 +154,7 @@ Around 90% intersections (intersection persentage = 1 / ICT for trivial)
 seg_int -a133 -sl -dp -p15 -rc -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`), and [Fast](Suboptimal-algorithm) (`4`),[Memory save](Suboptimal-with-smaller-memory-usage)  (128)
+- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`),  [Fast](Suboptimal-algorithm) (`4`), and [Memory save](Suboptimal-with-smaller-memory-usage)  (128)
 - `-e`: Enable Intersection Check Time (ICT) output
 - `-rC`: registration - just count, but using full scale intersection finding function 
 wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
