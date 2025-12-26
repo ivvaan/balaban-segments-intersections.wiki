@@ -82,8 +82,11 @@ where p is a user-supplied parameter and N is the total number of segments.
 ### Performance Results
 
 On the Mixed distribution:
-- The optimal algorithm can be faster than the suboptimal variant starting from several hundred thousand segments
-- It also outperforms the Bentley & Ottmann algorithm when p > 0.1
+- The optimal algorithm can be faster than the suboptimal variant starting from several millions segments
+- It also outperforms the Bentley & Ottmann algorithm
+
+![Fast (suboptimal) vs optimal for mixed distribution](https://github.com/ivvaan/balaban-segments-intersections/blob/master/img/fast_vs_optimal.png)
+
 
 **Practical Note:** The Mixed distribution is highly artificial and does not represent typical real-world data. Therefore, for practical applications, the suboptimal (fast) algorithm is recommended in most cases.
 
