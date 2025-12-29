@@ -13,7 +13,7 @@ Let's examine what these functions do in detail:
 ## SetCurSegAndPoint
 This function is called **before** calling `FindIntI`. It signals the segment collection (`SegmentsColl`) that the stage of finding intersections for "internal" segments (those lying entirely inside the stripe) is about to begin. This means that any intersection found is automatically considered an intersection within the target stripe. The segment is used as is.
 The stripe set by `SetCurStripe` lies to the left of the current segment and is ignored (the intersection search will be **conducted** in the ancestors of this stripe, higher up the call tree).
-The function also sets the current point, which will be used to determine the segment's position in the ancestor staircases. In this implementation of the `SegmentsColl` interface, the start of the current segment is taken as the current point; however, there are no restrictions against choosing the end point if it is more convenient for some reason. For non-linear segments, any point on the current segment can be chosen as the current point.
+The function also sets the current point, which will be used to determine the segment's position in the ancestor staircases. In this implementation of the `SegmentsColl` interface, the begin point of the current segment is taken as the current point; however, there are no restrictions against choosing the end point if it is more convenient for some reason. For non-linear segments, any point on the current segment can be chosen as the current point.
 
 ## SetCurSegCutEnd
 This function is called **during** the execution of the `Merge` function. It is important to note that it is called __only__ for "short" segments — segments that start within the stripe and extend beyond its right boundary.
