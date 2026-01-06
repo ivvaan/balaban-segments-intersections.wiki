@@ -2,7 +2,7 @@
 
 This project contains implementations of several segment‑intersection algorithms. The main focus is on the suboptimal and optimal algorithms from Ivan J. Balaban: "An optimal algorithm for finding segments intersections", Proceedings of the 11th Annual Symposium on Computational Geometry, p.211–219, June 05–07, 1995, Vancouver, British Columbia, Canada.
 
-There are two implementations: [Old](https://github.com/ivvaan/balaban-segments-intersections/wiki/Old-implementation) and [New](https://github.com/ivvaan/balaban-segments-intersections/wiki/New-implementation). They differ in the way segments are handled — i.e., they use different segment‑handling functions (SHF).
+There are two implementations: [Old](Old-implementation) and [New](New-implementation). They differ in the way segments are handled — i.e., they use different segment‑handling functions (SHF).
 
 The project implements the following algorithms:
 1. [Trivial](Trivial-algorithm) — Old and New implementations
@@ -44,12 +44,15 @@ When using per‑segment registration you can obtain either:
 - the maximum number of intersections found for any single segment  
 (Internally the program also keeps the full per‑segment counts when this registrator is selected.)
 
-Code pointers (where to look in the source)
+Implementation and API pointers
 - Test harness and collection creation: `test_coll.cpp` (`create_test_collection`, `delete_test_collection`, `find_intersections` glue)
 - Old implementation (function pointers SHF): `intersection_finder.h` / `intersection_finder.cpp` and `test_coll.cpp` (class `SegmentFunctions<T>` adapters)
 - New implementation (template SHF / SegmentCollection interface): `new_int_finder.h`, collection classes `lines1_collection.h`, `lines2_collection.h`, `arcs_collection.h`, `graph_collection.h`
 - Algorithms (new implementation): `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`
-- Balanced/fast/finders: `intersection_finder.*` (old implementation)
+- Low-level helpers and contracts:
+  - [SetCurSeg-functions](SetCurSeg-functions) — how `SetCurSeg*` variants must clip and prepare segments for intersection routines
+  - [Sentinels and guards](Sentinels-and-guards) — sentinel/guard optimization contract and examples
+  - [Cut dispatching functions](Cut-dispatching-functions) — strip splitting control flow and dispatch logic
 - Visualization / SVG output: `test_coll.cpp` (`write_SVG`) and `seg_int.cpp` (HTML template & SVG insertion)
 
 Reference
