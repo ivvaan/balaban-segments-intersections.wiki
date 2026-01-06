@@ -43,8 +43,8 @@ zero (**Condition B**), this means that only "inner" segments, left-crossing seg
 segments (but no segments crossing both sides simultaneously) remain. Thus, it makes sense to split the 
 strip into many parts.
 
-Consequently, if Condition A or B is met, the current strip is cut into 16 strips ($2^{divide\_pow}$, 
-where $divide\_pow=4$). To achieve this, the `MultipleCutting` function is called with `divide_pow` passed 
+Consequently, if Condition A or B is met, the current strip is cut into 16 strips ($2^{\text{divide_pow}}$, 
+where `divide_pow=4`). To achieve this, the `MultipleCutting` function is called with `divide_pow` passed 
 as the last argument.
 
 If neither A nor B are met, then depending on the `dont_cut_stripe` flag, the strip either remains 
