@@ -75,7 +75,7 @@ into 2 or 4 parts. The condition for not dividing the strip is the same as descr
 to divide into 2 or 4 parts is made based on quickly calculated heuristic criteria, including the number of 
 recursive calls.
 
-
+```mermaid
 graph TD
     Start((Start)) --> FindIntersections
     FindIntersections --> MultipleCutting
@@ -92,3 +92,4 @@ graph TD
     
     FindR --> FindRNoChecks
     FindR -- Width < 6 --> SISFindR
+```
