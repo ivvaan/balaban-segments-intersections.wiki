@@ -43,7 +43,7 @@ zero (**Condition B**), this means that only "inner" segments, left-crossing seg
 segments (but no segments crossing both sides simultaneously) remain. Thus, it makes sense to split the 
 strip into many parts.
 
-Consequently, if Condition A or B is met, the current strip is cut into 16 strips (`2^divide_pow`, 
+Consequently, if Condition A or B is met, the current strip is cut into 16 strips ($2^divide\\_pow$, 
 where `divide_pow=4`). To achieve this, the `MultipleCutting` function is called with `divide_pow` passed 
 as the last argument.
 
@@ -61,7 +61,7 @@ which is set to 6. In the original algorithm, strip splitting proceeded recursiv
 in practice to exit recursion slightly earlier. If the exit condition is met, the `SISFindR` function is called.
 
 The recursion termination condition is also checked within `MultipleCutting`. If the strip width is less 
-than `min_strip_width * 2^divide_pow` (currently $6 * 16 = 96$), the function also exits recursion by 
+than $min\\_strip\\_width * 2^{divide\\_pow}$ (currently $6 * 16 = 96$), the function also exits recursion by 
 calling `SISFindR`. This is because dividing such a narrow strip into 16 parts would result in strips 
 that are too thin to be useful. If the exit condition is not met, `MultipleCutting` splits the strip 
 into $2^{divide\\_pow}$ sub-strips, setting boundaries for each (via `SetCurStripe`) and processing 
