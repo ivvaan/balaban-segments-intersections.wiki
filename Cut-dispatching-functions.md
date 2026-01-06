@@ -77,6 +77,7 @@ recursive calls.
 
 ```mermaid
 graph TD
+stateDiagram-v2
     Start((Start)) --> FindIntersections
     
     FindIntersections -- VC < 35 --> SISFindR
