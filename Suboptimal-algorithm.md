@@ -131,7 +131,7 @@ Stripe subdivision strategy (practical tuning)
     can be amortized by the intersections it finds .
   - For distributions with very short segments (Short distribution), deep recursion
     produces many empty staircases (ledders) near the top of recursion; in such cases a
-    broader initial subdivision (e.g., 4 or more parts, up to 16 in practice)
+    broader initial subdivision (up to 16 or more in practice)
     reduces recursion depth and improves throughput. The implementation measures
     and adapts using statistics collected in `prepare_ends` (average vertical
     cardinality) and uses a heuristic threshold to decide subdivision granularity.
