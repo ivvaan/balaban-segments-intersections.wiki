@@ -21,7 +21,7 @@ graph TD
     MultipleCutting -- width > 96 --> FindRNoChecks
     
     FindRNoChecks -- Empty L or Q --> MultipleCutting
-    FindRNoChecks -- NonEmpty --> CutDecision{Cut?}
+    FindRNoChecks -- NonEmpty L and Q --> CutDecision{Cut?}
     
     CutDecision -- Don't Cut --> FindRNoChecks
     CutDecision -- Cut in Half --> FindR
