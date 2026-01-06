@@ -10,6 +10,26 @@ There are four functions that control strip splitting:
 
 They call each other recursively, with the exception of `SISFindR`, where the recursion terminates.
 
+```mermaid
+graph TD
+    Start((Start)) --> FindIntersections
+    
+    FindIntersections -- VC < 35 --> SISFindR
+    FindIntersections -- VC >= 35 --> MultipleCutting
+    
+    MultipleCutting -- width < 96 --> SISFindR
+    MultipleCutting -- width > 96 --> FindRNoChecks
+    
+    FindRNoChecks -- Empty L or Q --> MultipleCutting
+    FindRNoChecks -- NonEmpty --> CutDecision{Cut?}
+    
+    CutDecision -- Don't Cut --> FindRNoChecks
+    CutDecision -- Cut in Half --> FindR
+    
+    FindR -- Width >= 6--> FindRNoChecks
+    FindR -- Width < 6 --> SISFindR
+```
+
 The central function is `FindRNoChecks`. It determines the current splitting strategy: whether to leave the strip as 
 is, split it into two, or split it into 16 parts.
 
@@ -75,22 +95,3 @@ into 2 or 4 parts. The condition for not dividing the strip is the same as descr
 to divide into 2 or 4 parts is made based on quickly calculated heuristic criteria, including the number of 
 recursive calls.
 
-```mermaid
-graph TD
-    Start((Start)) --> FindIntersections
-    
-    FindIntersections -- VC < 35 --> SISFindR
-    FindIntersections -- VC >= 35 --> MultipleCutting
-    
-    MultipleCutting -- width < limit --> SISFindR
-    MultipleCutting -- width > limit --> FindRNoChecks
-    
-    FindRNoChecks -- Empty L or Q --> MultipleCutting
-    FindRNoChecks -- NonEmpty --> CutDecision{Cut?}
-    
-    CutDecision -- Don't Cut --> FindRNoChecks
-    CutDecision -- Cut in Half --> FindR
-    
-    FindR -- Width >= min_strip_width--> FindRNoChecks
-    FindR -- Width < min_strip_width --> SISFindR
-```
