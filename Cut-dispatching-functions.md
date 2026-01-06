@@ -85,12 +85,13 @@ graph TD
     MultipleCutting -- width < limit --> SISFindR
     MultipleCutting -- width > limit --> FindRNoChecks
     
-    FindRNoChecks -- Empty L or Q --> MultipleCutting
-    FindRNoChecks -- NonEmpty --> CutDecision{Cut?}
-    
-    CutDecision -- Don't Cut --> FindRNoChecks
-    CutDecision -- Cut in Half --> FindR
-    
-    FindR -- Width >= 6--> FindRNoChecks
-    FindR -- Width < 6 --> SISFindR
+    state FindRNoChecks{
+        [*] --> Cut16Check{Is L or Q empty?}
+        Cut16Check -- Yes --> MultipleCutting
+        Cut16Check -- No --> CutDecision{Cut?}
+        CutDecision -- Don't Cut --> FindRNoChecks
+        CutDecision -- Cut in Half --> FindR
+    }
+    FindR -- Width >= min_strip_width--> FindRNoChecks
+    FindR -- Width < min_strip_width --> SISFindR
 ```
