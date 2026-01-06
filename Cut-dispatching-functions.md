@@ -64,7 +64,7 @@ The recursion termination condition is also checked within `MultipleCutting`. If
 than `min_strip_width * 2^divide_pow` (currently $6 * 16 = 96$), the function also exits recursion by 
 calling `SISFindR`. This is because dividing such a narrow strip into 16 parts would result in strips 
 that are too thin to be useful. If the exit condition is not met, `MultipleCutting` splits the strip 
-into $2^{divide\_pow}$ sub-strips, setting boundaries for each (via `SetCurStripe`) and processing 
+into $2^{divide\\_pow}$ sub-strips, setting boundaries for each (via `SetCurStripe`) and processing 
 segment start or end events between the strips (via `InsDel`). Finally, `FindRNoChecks` is called for all sub-strips.
 
 It should be noted that `MultipleCutting` can be called not only from `FindRNoChecks` but also at the 
