@@ -83,15 +83,15 @@ graph TD
     FindIntersections -- VC >= 35 --> MultipleCutting
     
     MultipleCutting -- width < limit --> SISFindR
-    MultipleCutting -- width > limit --> FindRNoChecks
+    MultipleCutting -- width > limit --> NoChecks
     
-    FindRNoChecks{Check A or B?}
-    FindRNoChecks -- Yes (Empty/Staircase) --> MultipleCutting
-    FindRNoChecks -- No --> SplitDecision{Split?}
+    NoChecks{Check A or B?}
+    NoChecks -- Yes (Empty/Staircase) --> MultipleCutting
+    NoChecks -- No --> SplitDecision{Split?}
     
-    SplitDecision -- Don't Cut --> FindRNoChecks
+    SplitDecision -- Don't Cut --> NoChecks
     SplitDecision -- Cut in Half --> FindR
     
-    FindR --> FindRNoChecks
+    FindR -- Width >= 6--> NoChecks
     FindR -- Width < 6 --> SISFindR
 ```
