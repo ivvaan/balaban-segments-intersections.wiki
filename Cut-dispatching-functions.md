@@ -77,7 +77,6 @@ recursive calls.
 
 ```mermaid
 graph TD
-stateDiagram-v2
     Start((Start)) --> FindIntersections
     
     FindIntersections -- VC < 35 --> SISFindR
@@ -86,13 +85,12 @@ stateDiagram-v2
     MultipleCutting -- width < limit --> SISFindR
     MultipleCutting -- width > limit --> FindRNoChecks
     
-    state FindRNoChecks{
-        [*] --> Cut16Check{Is L or Q empty?}
-        Cut16Check -- Yes --> MultipleCutting
-        Cut16Check -- No --> CutDecision{Cut?}
-        CutDecision -- Don't Cut --> FindRNoChecks
-        CutDecision -- Cut in Half --> FindR
-    }
+    FindRNoChecks -- Empty L or Q --> MultipleCutting
+    FindRNoChecks -- NonEmpty --> CutDecision{Cut?}
+    
+    CutDecision -- Don't Cut --> FindRNoChecks
+    CutDecision -- Cut in Half --> FindR
+    
     FindR -- Width >= min_strip_width--> FindRNoChecks
     FindR -- Width < min_strip_width --> SISFindR
 ```
