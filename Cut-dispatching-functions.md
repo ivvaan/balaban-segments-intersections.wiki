@@ -78,7 +78,9 @@ recursive calls.
 ```mermaid
 graph TD
     Start((Start)) --> FindIntersections
-    FindIntersections --> MultipleCutting
+    
+    FindIntersections -- VC < 35 --> SISFindR
+    FindIntersections -- VC >= 35 --> MultipleCutting
     
     MultipleCutting -- width < limit --> SISFindR
     MultipleCutting -- width > limit --> FindRNoChecks
