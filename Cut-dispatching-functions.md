@@ -76,7 +76,6 @@ to divide into 2 or 4 parts is made based on quickly calculated heuristic criter
 recursive calls.
 
 ```mermaid
-graph TD
 stateDiagram-v2
     Start((Start)) --> FindIntersections
     
