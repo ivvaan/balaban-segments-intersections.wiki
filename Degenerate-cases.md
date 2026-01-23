@@ -226,6 +226,25 @@ Steps in more detail:
 2. `ReorderStep(E, L_size, L)`:
    - Optionally adjusts local ordering for segments that are still active at this X.
 
+   #### Note on `ReorderStep`
+
+The `ReorderStep` helper was originally intended for the following situation:
+
+- A node consisting of two or more **mutually intersecting segments** lies *exactly* on a stripe boundary (left or right).
+- In that case, the vertical order of these segments **immediately to the left** of the boundary is the exact **reverse** of the order immediately to the right.
+- In principle, when passing such a node, the active list `L` should flip the order of those segments.
+
+`ReorderStep` was introduced to explicitly handle this: for groups of segments that have the same value of `YAtX_frac` at the boundary, it can reverse their sub‑order so that the order “to the right” matches what you would expect from a clean sweep over a node.
+
+However, in practice the algorithm turned out to be **very robust** with respect to this issue:
+
+- It does not keep the whole node as a single “block”.
+- As the recursion progresses, intersecting segments are naturally separated into different staircases (because they intersect), and then merged back in the correct order by the usual split/merge machinery.
+
+In other words, the algorithm *already* fixes the ordering in the course of its normal operation. The explicit `ReorderStep` does not harm correctness, but it **consumes CPU cycles without providing a measurable benefit**.
+
+For that reason the code was left in place but **disabled by default** (guarded by `TURN_ON_ADDITIONAL_ORDER`), so that it can be re‑enabled for experimentation or debugging, but is not active in normal builds.
+
 3. `AllIntCurLine(f, L_size, L)`:
    - Registers **all intersections at this X line** involving vertical segments:
      -Vertical–vertical intersections (stacked verticals at the same X).
