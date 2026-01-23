@@ -2,6 +2,22 @@
 
 This page describes how the *integer segment* implementation handles degenerate configurations that break the original Balaban algorithms.
 
+> **Note on branch and project split**
+>
+> All functionality described on this page exists **only in the `degenerate_cases` branch**, not in `master`.
+> The plan is to extract this branch into a separate project dedicated specifically to handling degenerate
+> configurations for segment–intersection algorithms.
+>
+> In that new project:
+>
+> - The old implementation (function‑pointer–based SHF, `CIntersectionFinder`, etc.) will be **completely removed**.
+> - Only a smaller subset of algorithms will be kept and maintained with full support for degeneracies.
+>
+> The `master` branch will continue to focus on a wider variety of algorithms and on the original
+> non‑degenerate model. Because supporting all degenerate cases across *all* algorithms (and both
+> implementations) would be too complex, the `master` and `degenerate_cases` branches are **not**
+> intended to be merged.
+
 The integer-geometry pipeline is used when segments are of type `intline` (see `-si` in `seg_int.cpp`) and represented as `TIntegerSegment` (integer endpoints, integer shifts). In this mode we can exploit exact integer predicates and a dedicated pre‑processing step to solve two otherwise fatal problems:
 
 1. Overlapping / collinear segments that share a whole subsegment.
@@ -51,13 +67,14 @@ The mapping logic is encapsulated in `CRemaper` (see `remaper.h`) and integrated
   Both call into `CRemaper`:
 
 ```
-  remaper.NoRemapInit(n, c, r, range, *this); // or remaper.FromIntSegVect(v, r, *this);
+  remaper.NoRemapInit(n, c, r, range, *this); // or 
+  remaper.FromIntSegVect(v, r, *this);
 ```
 
-After this, `nSegments = remaper.get_N();`, `collection= segments.data();`, `pts = points.data();` provide the **normalized** segment and point arrays used by the algorithms.
+After this, `nSegments = remaper.get_N();`, `collection= segments.data();`, `pts = points.data();` provide the yet **nonnormalized** segment and point arrays used by the algorithms which don't need normalisation (trivial, for exampe).
 
 - Optional remapping of reported pairs:
-- `TurnRemapOn()` toggles a mode where the collection is “remapped” and `register_pair` points to `reg_remapped_pair`, which forwards to `remaper.register_pair(s1, s2)`.
+- `TurnRemapOn()` toggles a mode where the collection is **normalized**, “remapped” and `register_pair` points to `reg_remapped_pair`, which forwards to `remaper.register_pair(s1, s2)`.
 - In non‑remapped mode, `register_pair` just calls `registrator->register_pair(s1, s2)` directly.
 
 - Querying original segments:
@@ -157,7 +174,8 @@ Therefore, **`InsDel` is implemented in the segment collection itself**, specifi
 The main entry point (called from the algorithms, e.g. `CFastIntFinder::InsDel`) is:
 
 ```
-template<class IntersectionFinder, class ProgramStackRec> void InsDel(IntersectionFinder& i_f, uint4& L_size, int4* L, uint4 end_rank, ProgramStackRec* stack_pos);
+template<class IntersectionFinder, class ProgramStackRec> 
+void InsDel(IntersectionFinder& i_f, uint4& L_size, int4* L, uint4 end_rank, ProgramStackRec* stack_pos);
 ```
 
 - If `PointAtRank(end_rank)` is an **ordinary endpoint**, we delegate to `InsDelOrdinary`, which behaves similarly to the floating‑point collections but with an extra `ReorderStep`:
