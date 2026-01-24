@@ -296,6 +296,27 @@ These take into account the current **stage** of the algorithm (`stage_split`, `
 
 This allows the Balaban algorithms to operate withthe same control structure as in the real‑coordinate case, but with exact integer decisions even in heavily degenerate configurations.
 
+### Line vs non‑line handling in the presence of degeneracies
+
+An important detail is that, in the presence of degeneracies, **collections must be treated as if segments were non‑linear** with respect to the algorithm’s optimization flags.
+
+Many of the properties that make non‑degenerate straight line segments cheap to process no longer hold once degeneracies are allowed. For example:
+
+- When an endpoint of a segment lies **exactly on a staircase step**, it becomes very hard to control whether this segment will be placed immediately **before** or **after** that stair in the staircase ordering.
+- As a consequence, it is possible for a segment to intersect both:
+  - stairs **above** its current position, and
+  - stairs **below** its current position.
+
+In this situation we must check intersections **in both directions**, exactly as we do for non‑linear segments. For truly non‑degenerate straight segments the algorithm can exploit stronger 
+monotonicity properties and only check intersections in one direction, 
+which is much more efficient.
+
+Because of this, when degeneracies are enabled for a given segment type, 
+the corresponding collection must advertise itself as “non‑line” to the 
+algorithms. Concretely, `get_coll_flag(_Coll_flags::line_segments)` should 
+return `_Coll_flag_state::state_false` whenever degenerate configurations 
+are expected, even if the underlying primitives are geometrically straight 
+line segments.
 
 ## 4. What is (not) supported
 
