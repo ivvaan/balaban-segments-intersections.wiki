@@ -83,6 +83,34 @@ After this, `nSegments = remaper.get_N();`, `collection= segments.data();`, `pts
 
 The effectis that the **core algorithm never sees overlapping segments**: it operates on a set where collinear overlaps are split into disjoint pieces. All responsibility for mapping back to the original set is isolated in `CRemaper` and the `CIntegerSegmentCollection::register_pair`indirection.
 
+#### TurnRemapOn, normalization and overlap registration
+
+One more subtle point: when `TurnRemapOn()` is called (from inside the
+collection’s `Prepare()` / `prepare_ends()` phase), it does **more** than just
+normalize the segment set.
+
+During remapping, `CRemaper` also **detects and processes overlapping
+intersections**. In other words, part of the “intersection work” for collinear
+overlaps is intentionally done *before* the main call to `find_intersections`.
+
+From a purist’s point of view this slightly breaks the clean separation between:
+
+- a “pure” preparation step (`Prepare` / `prepare_ends`), and
+- the actual intersection search (`find_intersections`).
+
+However, this design has an important advantage:
+
+- By switching the registrator attached to the segment collection *before*
+  calling `TurnRemapOn()`, the caller can **record overlapping intersections in
+  a special way**, distinct from ordinary point intersections.
+- This is appropriate, because overlapping intersections are indeed special:
+  they represent **an entire segment**, not a single intersection point.
+
+So `TurnRemapOn()` serves a dual role:
+it both normalizes the collection (eliminating overlaps for the core algorithm)
+and gives you a controlled place to detect and specially register those
+overlapping intersections while the full 1D overlap information is still
+available.
 
 ## 2. Multiple endpoints with identical X (“zero‑width stripes”)
 
