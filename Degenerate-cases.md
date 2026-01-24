@@ -101,7 +101,7 @@ From a purist’s point of view this slightly breaks the clean separation betwee
 However, this design has an important advantage:
 
 - By switching the registrator attached to the segment collection *before*
-  calling `TurnRemapOn()`, the caller can **record overlapping intersections in
+  calling `TurnRemapOn()` and switch it back after, the caller can **record overlapping intersections in
   a special way**, distinct from ordinary point intersections.
 - This is appropriate, because overlapping intersections are indeed special:
   they represent **an entire segment**, not a single intersection point.
