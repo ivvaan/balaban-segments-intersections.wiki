@@ -1,1 +1,1 @@
-**No degenerate case processing is implemented in the master branch. If you need to process them, see the degenerate_cases branch of the CIntegerSegmentCollection class**
+**No degenerate case processing is implemented in the master branch. If you need to process them, see the degenerate_cases branch: CIntegerSegmentCollection class**
