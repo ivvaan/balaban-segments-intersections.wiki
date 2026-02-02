@@ -17,10 +17,10 @@ To use the new implementation, you must implement a segment collection class tha
 
 ### Endpoint and Segment Enumeration
 
-**Endpoints** are numbered sequentially from `0` to `2N-1`, where N is the number of segments. **Segments** are numbered from `0` to `N-1`. The relationship between segments and endpoints depends on the implementation:
+ **Segments** are numbered from `0` to `N-1`. The relationship between segments and endpoints depends on the implementation:
 
 - **Example (CLine1SegmentCollection)**: Segment `i` has endpoints `2i` (begin) and `2i+1` (end)
-- **Example (CArcSegmentCollection)**: Segment `i` has endpoints `6i` (begin), `3i+3` (end).
+- **Example (CArcSegmentCollection)**: Segment `i` has endpoints `6i` (begin), `6i+3` (end).
 
 **Critical requirement**: The segment collection must provide static methods `get_segm(endpoint_num)` and `is_last(endpoint_num)` to convert between endpoints and segment numbers.
 
@@ -57,13 +57,15 @@ The segment collection must implement the following methods:
 
 The segment collection must also provide:
 ```
-// Static constant indicating if segments are lines (allows optimizations) 
-static constexpr bool is_line_segments = true/false;
-// Static methods for endpoint-segment conversion 
-static bool is_last(uint4 endpoint_num); 
-static uint4 get_segm(uint4 endpoint_num);
-```
+  static constexpr _Coll_flag_state get_coll_flag(_Coll_flags flag) {
+    return _Coll_flag_state::state_unimplemented;
+  }
 
+```
+`get_coll_flag` indicates support for optional features (e.g., sentinels, line segments). 
+You can check for these flags in algorithm implementations to enable optimizations. 
+But the core algorithm logic must not depend on them and you can return `state_unimplemented` 
+for all flags if unsure.
 
 ## Provided Segment Collection Implementations
 
@@ -101,7 +103,7 @@ Implements **circular arc segments** (portions of circles).
 **Characteristics**:
 - Non-line segments, allowing multiple intersections
 - Fast GetX(pt) just take an element from an array
-- Used for `is_line_segments = false` specialization
+- Used with  `_Coll_flags::line_segments` `state_false` specialization
 - Endpoint encoding: segment `i` has endpoints `6i` (begin) and `6i+3` (end)
 
 ### `CGraphSegmentCollection<IntersectionRegistrator>`
@@ -114,6 +116,24 @@ Implements **polygon edge sequences** (graph cycles/polylines).
 - Segments are edges connecting consecutive vertices
 - Useful for testing on geometric graphs
 - Example of some degenerate cases (several segments have common endpoint) processing
+
+### `CIntegerSegmentCollection<IntersectionRegistrator>`
+**Header**: `int_lines_collection.h`
+
+Implements segments with **integer coordinates**.
+**Characteristics**:
+- Uses integer (i.e. exact) arithmetic  for all geometric computations
+- Does not calculate intersection points as it breaks integer arithmetic model 
+(only intersecing pairs are registered)
+- Processes degenerate cases correctly:
+	- Segments with coinciding endpoints
+	- Overlapping segments
+	- Vertical segments
+	- Segments touching at a single point
+	- endpoints with same x-coordinate
+- Does not support optimizations for line segments (all `_Coll_flags::line_segments` return `state_false`)
+- Does not support zero-length segments, i.e. segments with coinciding endpoints. 
+They are ignored during processing.
 
 ## Algorithms and Their Method Requirements
 
@@ -148,30 +168,14 @@ CommonImpl (base implementation with FindR, Split, Merge, InsDel)
 
 ## Degenerate Case Handling
 
-One of the **major advantages** of the new implementation is the possibility (yet, not implemented) of handling of degenerate cases outside the main algorithm:
-
-### Examples of Degenerate Cases
-
-- Segments with coinciding endpoints
-- Overlapping or collinear segments
-- Segments touching at a single point
-- Segments with identical geometry
+One of the **major advantages** of the new implementation is the possibility of handling of degenerate cases outside the main algorithm:
 
 ### How Degenerate Cases May Be Handled
 
-**The key insight**: The algorithm implementation works **only with integer indices** (segment and endpoint numbers). All geometric details are delegated to the segment collection interface.
+**The key insight**: The algorithm implementation works **only with integer indices** (segment and endpoint numbers). 
+All geometric details are delegated to the segment collection interface.
 
-**Consequence**: To handle degenerate cases:
-1. Modify the segment collection's comparison methods (`LBelow`, `RBelow`, `UnderCurPoint`)
-2. Modify intersection testing methods (`FindCurSegIntUpWith`, `FindCurSegIntDownWith`)
-3. Algorithm code remains **completely unchanged**
-
-**Example**: To handle overlapping collinear segments:
-- Override `LBelow()` to return a consistent ordering (e.g., by segment ID)
-- Override `UnderCurPoint()` to use a tiebreaker
-- No changes needed in `Split`, `Merge`, `FindR`, or any algorithm logic
-
-This is **far more maintainable** than the old approach where algorithm implementations themselves must change.
+Click here to see more about [Degenerate Case Handling](Degenerate-cases). 
 
 ## Code Pointers
 
