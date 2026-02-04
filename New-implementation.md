@@ -131,9 +131,9 @@ Implements segments with **integer coordinates**.
 	- Vertical segments
 	- Segments touching at a single point
 	- endpoints with same x-coordinate
+	- Noncoinciding zero-length segments (point-segments)
 - Does not support optimizations for line segments (all `_Coll_flags::line_segments` return `state_false`)
-- Does not support zero-length segments, i.e. segments with coinciding endpoints. 
-They are ignored during processing.
+- Does not support coinciding zero-length segments.
 
 ## Algorithms and Their Method Requirements
 
