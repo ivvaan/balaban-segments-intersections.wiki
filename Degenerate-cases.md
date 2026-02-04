@@ -23,8 +23,6 @@ The integer-geometry pipeline is used when segments are of type `intline` (see `
 1. Overlapping / collinear segments that share a whole subsegment.
 2. Multiple segment endpoints with the same X–coordinate (vertical stacks of events, “zero‑width” stripes).
 
-Except for truly zero‑length segments (begin == end), all degeneracies of these types are handled correctly.
-
 
 ## 1. Overlapping segments and the `remaper` pre‑processor
 
@@ -116,17 +114,17 @@ available.
 
 ### Problem
 
-Balaban’s algorithms assume thatthe plane is partitioned into **vertical stripes** between distinct X‑coordinates of segment endpoints. If many endpoints share the same X, andwe naïvely treat each event separately, we get:
+Balaban’s algorithms assume that the plane is partitioned into **vertical stripes** between distinct X‑coordinates of segment endpoints. If many endpoints share the same X, andwe naïvely treat each event separately, we get:
 
-- A large number of stripes of **zero width** (same left and rightX).
+- A large number of stripes of **zero width** (same left and right X).
 - Very complicated local behavior inside these degenerate stripes.
 - Unreliable behavior of split/merge logic that assumes positive width,e.g. for ordering and intersection detection inside a stripe.
 
-For real coordinates this is “rare but catastrophic”; for integer coordinates with smallranges (e.g., the `-si` mode with constrained `range_for_int_seg`) it becomes **extremely common** and must be handled directly.
+For real coordinates this is “rare but catastrophic”; for integer coordinates with small ranges (e.g., the `-si` mode with constrained `range_for_int_seg`) it becomes **extremely common** and must be handled directly.
 
 ### Core idea: collapse all same‑X events into a single “multi‑event” boundary
 
-Instead of having many independentzero‑width stripes at the same X, we:
+Instead of having many independent zero‑width stripes at the same X, we:
 
 1. Detect all endpoints that share the same X.
 2. Collapse all of theminto a **single boundary with a multi‑event list**.
@@ -313,7 +311,7 @@ These functions define the vertical order of segments ata given boundary, includ
 - In‑stripe intersection checks:
 
 - `TrivCurSegIntWith(int4 s)`: trivial pairwise test for integer segments.
-- `SSCurSegIntWith(int4s)`: strict shared‑X intersection test for 1D‑overlapping projections and line intersection, used in trivial/simple‑sweepstyle algorithms.
+- `SSCurSegIntWith(int4s)`: strict shared‑X intersection test for 1D‑overlapping projections and line intersection, used in trivial/simple‑sweep style algorithms.
 
 - Incremental “current segment vs staircase / vs L” checks are expressed via:
 
@@ -322,7 +320,7 @@ These functions define the vertical order of segments ata given boundary, includ
 
 These take into account the current **stage** of the algorithm (`stage_split`, `stage_bubble`, `stage_merge`), active bounds (`B`, `E`), and special cases such as right stumps (`is_rstump`).
 
-This allows the Balaban algorithms to operate withthe same control structure as in the real‑coordinate case, but with exact integer decisions even in heavily degenerate configurations.
+This allows the Balaban algorithms to operate with the same control structure as in the real‑coordinate case, but with exact integer decisions even in heavily degenerate configurations.
 
 ### Line vs non‑line handling in the presence of degeneracies
 
@@ -368,7 +366,7 @@ Supporting such a configuration would substantially complicate both:
 - The remaper logic (needs one more level of remapping for coinciding zero segments).
 - The intersection contracts (segment–segment vs point–segment vs point–point).
 
-At the moment, such zero segments are considered practically unimportant for the intended use cases,and are notsupported. All other important degeneracies for integer segments are handled correctly.
+At the moment, such zero segments are considered practically unimportant for the intended use cases,and are nots upported. All the other degeneracies are handled correctly.
 
 
 ### mem_save algorithm
