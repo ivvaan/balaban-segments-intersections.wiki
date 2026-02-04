@@ -356,16 +356,16 @@ Currently, the integer pipeline handles:
 - Vertical–vertical stacks,
 - Vertical vs passing segments,
 - Vertical vs endpoints at thesame X.
-- Mixed configurations of the above, as long as each segment has **non‑zero length**.
+- Mixed configurations of the above
+- Noncoinciding **Zero‑length segments** — segments whose begin and end are the same (point-segments)
+ 
+The only  remaining degenerate case **not handled** is:
 
-The only significant remaining degenerate case **not handled** is:
+- Coinciding **Zero‑length segments** — two or more point-segments with the same coordinates.
 
-- **Zero‑length segments** — segments whose begin and end coincide (a “segment” thatis effectively a point).
+Supporting such a configuration would substantially complicate both:
 
-Supporting such objects as first‑class citizens would substantially complicate both:
-
-- The remaper logic (segment splitting and mapping back).
-- The per‑boundary multi‑event handling (segments that are points vs true segments).
+- The remaper logic (needs one more level of remapping for coinciding zero segments).
 - The intersection contracts (segment–segment vs point–segment vs point–point).
 
 At the moment, such zero segments are considered practically unimportant for the intended use cases,and are notsupported. All other important degeneracies for integer segments are handled correctly.
