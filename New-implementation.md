@@ -125,15 +125,13 @@ Implements segments with **integer coordinates**.
 - Uses integer (i.e. exact) arithmetic  for all geometric computations
 - Does not calculate intersection points as it breaks integer arithmetic model 
 (only intersecing pairs are registered)
-- Processes degenerate cases correctly:
+- Processes **ALL the possible** degenerate cases correctly:
 	- Segments with coinciding endpoints
 	- Overlapping segments
 	- Vertical segments
 	- Segments touching at a single point
 	- endpoints with same x-coordinate
-	- Noncoinciding zero-length segments (point-segments)
-- Does not support optimizations for line segments (all `_Coll_flags::line_segments` return `state_false`)
-- Does not support coinciding zero-length segments.
+	- zero-length segments (point-segments)
 
 ## Algorithms and Their Method Requirements
 
