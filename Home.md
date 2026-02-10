@@ -34,7 +34,7 @@ Distribution notes
 - All distributions apply to line segments. For arc segments only Random, Short and Param distributions are applicable.
 - Graph (cycle) distribution is supported only in the New implementation.
 
-Registration (result collection) options
+[Registration (result collection) options](Intersection-registrars)
 1. Simple total intersection counting
 2. Per‑segment intersection counting
 3. Storing intersecting pairs and intersection points (vector storage) — be careful with memory, K can be O(N²)
@@ -53,6 +53,7 @@ Implementation and API pointers
   - [SetCurSeg-functions](SetCurSeg-functions) — how `SetCurSeg*` variants must clip and prepare segments for intersection routines
   - [Sentinels and guards](Sentinels-and-guards) — sentinel/guard optimization contract and examples
   - [Cut dispatching functions](Cut-dispatching-functions) — strip splitting control flow and dispatch logic
+  - [Intersection registrars](Intersection-registrars) — registration system architecture, `reg_type` dispatch, and available registrar implementations
 - Visualization / SVG output: `test_coll.cpp` (`write_SVG`) and `seg_int.cpp` (HTML template & SVG insertion)
 
 Reference
