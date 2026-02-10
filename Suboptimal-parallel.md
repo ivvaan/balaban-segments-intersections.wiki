@@ -8,7 +8,7 @@ Execution outline
 Implementation pointers
 - New implementation (template SHF): see `CFastIntFinder::find_intersections` overload that accepts `n_threads` and `regs[]` in `fast_finder.h`. The thread worker clones the `SegmentsColl` object via the collection's copy constructor that accepts an additional registrator.
 - Old (function‑pointer) implementation: see `CIntersectionFinder<...>::fast_parallel` in `intersection_finder.cpp` / `intersection_finder.h`. It clones the intersection finder, runs `FindR` on sub‑ranges and then unites per‑thread registrators.
-- Registrator combining:
+- [Registrator](Intersection-registrars) combining:
   - New implementation: `Coll.GetRegistrator()->combine_reg_data(n_threads, additional_reg_obj)` is called after threads finish to aggregate per‑thread results (see `test_coll.cpp`).
   - Old implementation: the per‑thread `reg_objects` buffer is summed into the main counter in `find_intersections` (see `test_coll.cpp`).
 
