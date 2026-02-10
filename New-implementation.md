@@ -254,3 +254,4 @@ parallel.find_intersections(coll, n_threads, registrators);
 - [Optimal Algorithm](Optimal-algorithm) — optimal with staircase inheritance
 - [Simple Plane Sweep](Simple-plane-sweep) — classical sweep-line approach
 - [Trivial Algorithm](Trivial-algorithm) — baseline O(N²) approach
+- [Intersection Registrars](Intersection-registrars) — registration system architecture and available registrar types
