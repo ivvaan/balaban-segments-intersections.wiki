@@ -116,10 +116,10 @@ Consider `CLine1SegmentCollection` (`lines1_collection.h`). It implements method
 template<class IntersectionRegistrator> class CLine1SegmentCollection { 
 public: // ...
 template <bool do_register = true> bool FindIntWith(REAL x1, REAL x2, uint4 s_);
-bool FindCurSegIntDownWith(int4 s_); 
-auto FindCurSegIntDownWith(int4* s_, int4* last); 
+bool FindCurSegIntDownWith(uint4 s_); 
+auto FindCurSegIntDownWith(uint4* s_, uint4* last); 
 bool FindCurSegIntUpWith(int4 s_);
-auto FindCurSegIntUpWith(int4* s_, int4* last); 
+auto FindCurSegIntUpWith(uint4* s_, uint4* last); 
 
 // ... 
 };
@@ -127,13 +127,6 @@ auto FindCurSegIntUpWith(int4* s_, int4* last);
 
 Inside these functions, the registrar is only used through its type and `reg_type`:
 ```
-void SetCurSegAndPoint(uint4 s) {
-    cur_point = collection[s].BegPoint(); 
-    SetCurSeg(s); 
-    if constexpr ((IntersectionRegistratorreg_type & _RegistrationTypepoint) == 0) 
-        active_end = cur_seg.EndPoint(); 
-}
-
 template <bool do_register = true> 
 bool FindIntWith(REAL x1, REAL x2, uint4 s_) { 
     // ... geometric computation of intersection ... 

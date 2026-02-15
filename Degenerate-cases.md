@@ -353,7 +353,7 @@ This ensures segments are correctly ordered by their value at the boundary and b
 
 #### 6. Ancestor staircase intersections
 
-If there are ancestor staircases (`stack_pos->isnot_top()`), for each non-vertical segment that **starts** at this boundary, `SetCurSegAndPoint` is called followed by `i_f.FindIntI`. This detects intersections of newly active segments with the hierarchical staircases maintained by the Balaban algorithm.
+If there are ancestor staircases (`stack_pos->isnot_top()`), for each non-vertical segment that **starts** at this boundary, `SetCurSeg4Bubble` is called followed by `i_f.FindIntI`. This detects intersections of newly active segments with the hierarchical staircases maintained by the Balaban algorithm.
 
 ### How boundary handling simplifies the main algorithm
 
