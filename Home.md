@@ -13,6 +13,7 @@ The project implements the following algorithms:
 6. [Bentley & Ottmann sweep line](Bentley-&-Ottmann) — Old implementation only (no corresponding SHF in the New implementation)
 7. [Special faster version of Balaban suboptimal for line segments (intersecting pairs only)](Intersecting-pairs-only-algorithm)
 8. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage) — Old and New implementations
+9. [Rectangles](Rectangles-algorithm) — bounding-rectangles-based intersection algorithm
 
 Notes on segments and linearity
 - The algorithms operate more efficiently with straight line segments than with non‑linear segments (arcs). A mixed set containing any non‑linear segment must be treated as a non‑linear set (i.e., `SegmentsColl::is_line_segments == false`).
@@ -48,7 +49,7 @@ Implementation and API pointers
 - Test harness and collection creation: `test_coll.cpp` (`create_test_collection`, `delete_test_collection`, `find_intersections` glue)
 - Old implementation (function pointers SHF): `intersection_finder.h` / `intersection_finder.cpp` and `test_coll.cpp` (class `SegmentFunctions<T>` adapters)
 - New implementation (template SHF / SegmentCollection interface): `new_int_finder.h`, collection classes `lines1_collection.h`, `lines2_collection.h`, `arcs_collection.h`, `graph_collection.h`
-- Algorithms (new implementation): `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`
+- Algorithms (new implementation): `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`, `rectangles_isect.h`
 - Low-level helpers and contracts:
   - [SetCurSeg-functions](SetCurSeg-functions) — how `SetCurSeg*` variants must clip and prepare segments for intersection routines
   - [Sentinels and guards](Sentinels-and-guards) — sentinel/guard optimization contract and examples
