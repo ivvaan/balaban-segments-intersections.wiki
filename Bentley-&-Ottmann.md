@@ -24,4 +24,3 @@ Recommended approach
 Code pointers and references
 - Old B&O implementation and helpers: `intersection_finder.cpp` (`IntOnRightOfSWL`, `PrepareEvents`, `EventsAddNew`, ...).
 - New template design and collection contract: [New Implementation](New-implementation) and [SetCurSeg-functions](SetCurSeg-functions).
-- If you want, I can prepare a small PR that adds a short `sweep_adapter.h` interface and a brief note in the wiki describing the adapter approach (no algorithm port yet).
