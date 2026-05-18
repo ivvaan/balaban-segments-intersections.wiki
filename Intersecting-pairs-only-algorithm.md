@@ -93,7 +93,7 @@ appropriate pairs found.
 
 ## Complexity Analysis
 
-- **Time Complexity**: O(N + K log^2^ N) similar to the full Balaban algorithm
+- **Time Complexity**: $O(N log^2^ N + K)$ similar to the full Balaban algorithm
 - **Space Complexity**: Increased compared to full algorithm since Y-coords storing array is used
 - **Practical Performance**: Actual speedup depends on:
   - Cost of geometric predicates in the segment collection implementation
