@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **memory-saving variant** of the suboptimal Balaban algorithm (`CMemSaveIntFinder`) eliminates the traditional **R array** through a clever **ring buffer** approach. Instead of maintaining separate `L` and `R` arrays, it reuses the `L` array itself by alternating between filling from the beginning and the end.
+The **memory-saving variant** of the suboptimal Balaban algorithm (`CMemSaveIntFinder`) eliminates the traditional **R array** through a clever **alternating buffer** approach. Instead of maintaining separate `L` and `R` arrays, it reuses the `L` array itself by alternating between filling from the beginning and the end.
 
 This optimization reduces memory usage by approximately **4N bytes per segment** (one `int4` array) while maintaining O(N log² N + K) time complexity.
 
@@ -134,7 +134,7 @@ Q array: [q0 q1] (staircase q0 q1 )
 | Variant | Array Count | Class | Characteristics |
 |---------|------------|-------|-----------------|
 | **Fast** | 2 (L, R) | `CFastIntFinder` | Standard divide-and-conquer, simple |
-| **Memory-Save** | 1 (L as ring buffer) | `CMemSaveIntFinder` | Ring buffer, complex, memory-efficient |
+| **Memory-Save** | 1 (L as alternating buffer) | `CMemSaveIntFinder` | Alternating buffer, complex, memory-efficient |
 | **Optimal** | 2 (L, R) + inherited | `COptimalIntFinder` | Staircase inheritance, O(N log N + K) |
 | **Parallel** | Multiple copies | `CFastIntFinder` with threading | Thread-local collections |
 
