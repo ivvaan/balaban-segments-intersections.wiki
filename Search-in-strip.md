@@ -12,9 +12,9 @@ The `SearchInStrip` procedure is the **terminal (base) procedure** of the recurs
 
 ## Primary Task
 
-Given an **ordered set L** of segments crossing the left boundary of the current stripe, sorted by their vertical ordering at the left edge (denoted as **<_l**):
+Given an **ordered set L** of segments crossing the left boundary of the current stripe, sorted by their vertical ordering at the left edge (denoted as $<_l$):
 
-**Find** all intersection points within the stripe **and** reorder L according to the vertical ordering at the right stripe boundary (denoted as **<_r**).
+**Find** all intersection points within the stripe **and** reorder L according to the vertical ordering at the right stripe boundary (denoted as $<_r$).
 
 The resulting reordered set is denoted as **R**.
 
@@ -45,7 +45,7 @@ Replaced recursion with iteration and eliminated the merge step:
 
 **Step 2: Eliminate merge phase**
 - After all iterations, the result consists of **multiple ordered subsequences** (one per ladder (staircase))
-- These subsequences are individually sorted by **<_r**, but not globally ordered
+- These subsequences are individually sorted by $<_r$, but not globally ordered
 - **Solution**: Apply a single **quicksort** instead of merging **m** ordered sequences 
 of totally **n** segments
 
@@ -63,8 +63,8 @@ of totally **n** segments
 
 **Key Mathematical Observation**:
 
-For two line segments **q <_l s** (**<_l** vertical order on the left strip boundary) in the current stripe,
-ordering them by **<_r** (vertical order on the right strip boundary) is **equivalent** to testing for intersection in the stripe:
+For two line segments $q <_l s$ ($<_l$ vertical order on the left strip boundary) in the current stripe,
+ordering them by $<_r$ (vertical order on the right strip boundary) is **equivalent** to testing for intersection in the stripe:
 
 ```
 s and q intersect in the strip  ⟺ q <_l s and s <_r q
@@ -73,8 +73,8 @@ s and q intersect in the strip  ⟺ q <_l s and s <_r q
 ```
 
 **What this means**:
-- At the **left edge**: segments are sorted by **<_l** (precondition)
-- At the **right edge**: segments must be sorted by **<_r**
+- At the **left edge**: segments are sorted by $<_l$ (precondition)
+- At the **right edge**: segments must be sorted by $<_r$
 - **Intersection detection = vertical order reversal detection**
 
 **Algorithm**:
@@ -82,17 +82,17 @@ s and q intersect in the strip  ⟺ q <_l s and s <_r q
 Simple **[insertion sort](https://en.wikipedia.org/wiki/Insertion_sort)** with intersection detection procedure as a comparison mechanism.
 
 **How intersection sort works**:
-- We inserting segments in **<_l** order. So currently inserting segment is greater when all 
-previously resorted segments **q** acoording to **<_l** (**q <_l s**).
+- We inserting segments in $<_l$ order. So currently inserting segment is greater when all 
+previously resorted segments **q** acoording to $<_l$ ($q <_l s$).
 - When inserting segment **s**, we compare it with previously sorted segments **q** using the intersection test, 
-- If segments **intersect** (detected via intersection check), then **s <_r q**  → reorder **s** **q**, continue with next **q**
+- If segments **intersect** (detected via intersection check), then $s <_r q$  → reorder **s** **q**, continue with next **q**
 - If segments **don't intersect**, then **q <_r s** holds → no reorder, stop
 - **The reordering process itself discovers all intersections**
 
 Once again, the Algorithm uses intersection detection as vertical order reversal detection.
 Interestingly, the [Intersecting-pairs-only](Intersecting-pairs-only-algorithm.md) modification does the opposite: 
 by caching the Y coordinates of the segments on the strip's right boundary, the intersection-finding 
-procedure is seamlessly replaced by an equivalent fast **<_r** comparison.
+procedure is seamlessly replaced by an equivalent fast $<_r$ comparison.
 
 ## Why SearchInStrip is Critical
 
