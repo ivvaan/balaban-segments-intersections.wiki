@@ -86,7 +86,7 @@ Simple **[insertion sort](https://en.wikipedia.org/wiki/Insertion_sort)** with i
 previously resorted segments **q** acoording to $<_l$ ($q <_l s$).
 - When inserting segment **s**, we compare it with previously sorted segments **q** using the intersection test, 
 - If segments **intersect** (detected via intersection check), then $s <_r q$  → reorder **s** **q**, continue with next **q**
-- If segments **don't intersect**, then **q <_r s** holds → no reorder, stop
+- If segments **don't intersect**, then $q <_r s$ holds → no reorder, stop
 - **The reordering process itself discovers all intersections**
 
 Once again, the Algorithm uses intersection detection as vertical order reversal detection.
