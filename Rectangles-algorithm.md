@@ -1,163 +1,169 @@
-# Rectangles Algorithm
+# Rectangles algorithm
 
-## Overview
+> **Branch:** `degenerate_cases` only · in `master` the flag `-a32` selects [Bentley & Ottmann](Bentley-Ottmann)  
+> **Level:** overview · [branch differences](Branches)
 
-This algorithm finds segment intersections using **axis-aligned bounding rectangles** as a fast candidate filter, then validates candidates with exact segment intersection checks.
+This algorithm finds segment intersections using **axis-aligned bounding rectangles** as a fast
+candidate filter, then validates every candidate with an exact segment intersection check.
 
-In the project it is available as algorithm flag:
+Selected with `-a32` on the command line, `_Algorithm::rectangles` in code.
 
-- `A=32` in CLI (`-a32`)
-- `_Algorithm::rectangles` in code
+Unlike pure rectangle-overlap reporting, the result is exact: each candidate pair is verified
+through the collection API (`SSCurSegIntWith`), the same call the
+[simple plane sweep](Simple-plane-sweep) uses.
 
-Unlike pure rectangle-overlap reporting, this implementation remains exact because each candidate pair is verified through the collection API (`SSCurSegIntWith`).
+## High-level idea
 
----
+Each segment gets a bounding rectangle in `(x, y)`, from the min and max of its endpoint
+coordinates. Two segments can intersect only if their rectangles overlap on both axes.
 
-## Implementation Status
+The algorithm sweeps along `X` over rectangle bounds and keeps the active rectangles in
+`Y`-oriented structures:
 
-- At the moment, this algorithm is implemented only in the `degenerate_cases` branch.
+- at a rectangle's start (`x_min`): query the structures for active rectangles overlapping it in
+  `Y`, report the candidate pairs with deduplication, verify each one exactly, then insert the
+  rectangle into the active structures;
+- at its end (`x_max`): remove it from the active endpoint list and mark it deleted, for lazy
+  cleanup of the tree node arrays.
 
----
+## Data structures
 
-## High-Level Idea
+Both live in `rectangles_isect.h`, inside `rect_find_intersections`.
 
-For each segment, define its bounding rectangle in `(x, y)` by min/max endpoint coordinates.  
-Two segments can intersect only if their bounding rectangles overlap in both axes.
+### `SegmentTreeAndList::STree`
 
-The algorithm performs an **X-sweep** over rectangle endpoints and maintains active rectangles in Y-oriented structures:
+A segment tree over the `2N` `Y` endpoint ranks. It is used to locate the active rectangles
+relevant to a `Y` position (`locate`) and to insert a rectangle's coverage interval
+`[y_min_rank, y_max_rank)` (`insert_range`). How that insertion works is the interesting part —
+see [approximate insertion](#approximate-insertion) below.
 
-1. On rectangle start (`x_min`):
-   - Query structures for active rectangles that overlap in Y.
-   - Report candidate pairs (with deduplication), then verify exact segment intersection.
-   - Insert current rectangle into active structures.
-2. On rectangle end (`x_max`):
-   - Remove rectangle from active endpoint list.
-   - Mark it deleted for lazy cleanup in tree node arrays.
+### `SegmentTreeAndList::TreeList<P = 4>`
 
----
+A combined tree and linked list over the `Y` endpoint ranks. It maintains the active `Y`
+endpoints in sorted order, lets the sweep iterate the endpoints between `y_min_rank` and
+`y_max_rank` cheaply, and supports `list_insert`, `list_delete` and `get_next`. This is what
+catches the additional overlapping candidates that are cheap to enumerate through active corners.
 
-## Data Structures
+The tree is `2^P`-ary rather than binary. `P = 4` is the default: a wider tree is shallower and
+more cache-friendly. `P = 3` has smaller constant factors and is better on small inputs.
 
-Implementation is in `rectangles_isect.h` (`rect_find_intersections`), with two internal structures:
+## Approximate insertion
 
-### 1) `SegmentTreeAndList::STree`
-A segment tree over Y ranks (`2N` endpoint ranks), used to:
+It is natural to read this algorithm as "find the pairs of bounding rectangles that overlap, then
+check the segments of each such pair". The implementation does something slightly different, and
+faster: each rectangle is inserted into the tree **wider in `Y` than it really is**.
 
-- locate active rectangles relevant to a Y position (`locate`)
-- insert rectangle coverage interval `[y_min_rank, y_max_rank)` (`insert_range`)
+Decomposing a rectangle's `Y` interval exactly means descending the tree to the precise boundary
+and emitting a node at every level — up to `O(log n)` of them per side, which is what
+`insert_left` and `insert_right` do. `insert_left_fast` and `insert_right_fast` stop after at most
+two nodes each, covering the tail of the interval with a span wider than the interval itself.
 
-The implementation uses fast interval decomposition (`insert_left_fast`, `insert_right_fast`) for better constants/cache behavior.
+The cost is that the broad phase now reports pairs whose rectangles do not actually overlap in
+`Y`. More candidates means more exact segment checks afterwards. Nothing is ever *missed*, so the
+answer stays correct.
 
-### 2) `SegmentTreeAndList::TreeList<P=4>`
-A combined tree + linked-list structure over Y endpoint ranks, used to:
+The gain is twofold: the insertion itself is cheaper, and each rectangle occupies far fewer node
+slots, so the per-node arrays are much smaller. **The memory saving is the larger of the two**,
+and it more than pays for the extra checks — the widened insertion is worth roughly **20 %**
+overall.
 
-- maintain active Y endpoints in sorted order
-- quickly iterate endpoints between `y_min_rank` and `y_max_rank`
-- support `list_insert`, `list_delete`, `get_next`
+The exact versions are kept in the source alongside the fast ones, which makes the trade easy to
+re-measure.
 
-This captures additional overlapping candidates that are cheap to enumerate through active corners.
+## Algorithm flow, as implemented
 
----
+1. Build the sorted endpoint-rank arrays — `get_sorted_bounds(..., false)` for the `X` bounds and
+   `get_sorted_bounds(..., true)` for the `Y` bounds.
+2. Convert point ranks to rectangle ids.
+3. Pre-pass over the `X` events to estimate the maximum occupancy of each tree node
+   (`count_info`), and allocate compact per-node arrays from those counts.
+4. Main `X` sweep. At a left endpoint: `coll.SetCurSeg(rect_id)`, query the tree path with
+   `st.locate` and verify each candidate with `coll.SSCurSegIntWith(other)`, insert the
+   rectangle's interval into the tree nodes with `st.insert_range`, insert both `Y` endpoints into
+   the `TreeList`, then scan the active endpoints between the begin and end `Y` ranks and verify
+   the remaining candidates. At a right endpoint: remove both `Y` endpoints from the `TreeList`
+   and mark the rectangle removed, for lazy deletion from the node arrays.
+5. Duplicate suppression: `dublicate_checker[other] == rect_id` prevents a pair from being
+   reported twice.
 
-## Algorithm Flow (as implemented)
+## Correctness notes
 
-1. Build sorted endpoint-rank arrays:
-   - X bounds: `get_sorted_bounds(..., false)`
-   - Y bounds: `get_sorted_bounds(..., true)`
-2. Convert point ranks to rectangle IDs.
-3. Pre-pass over X events to estimate per-tree-node max occupancy (`count_info`) and allocate compact node arrays.
-4. Main X-sweep:
-   - If left endpoint:
-     - `coll.SetCurSeg(rect_id)`
-     - query tree path (`st.locate`) and verify with `coll.SSCurSegIntWith(other)`
-     - insert current rectangle interval into tree nodes (`st.insert_range`)
-     - insert both Y endpoints into `TreeList`
-     - scan active endpoints between begin/end Y ranks and verify remaining candidates
-   - If right endpoint:
-     - remove both Y endpoints from `TreeList`
-     - mark rectangle as removed (lazy deletion from node arrays)
-5. Duplicate suppression:
-   - `dublicate_checker[other] == rect_id` prevents repeated pair reporting.
+The widened insertion described above produces **extra** candidate pairs but never loses one, and
+every candidate is checked by exact geometry through `SSCurSegIntWith`. Over-reporting in the
+broad phase is therefore invisible in the result.
 
----
+Lazy deletion only delays physical removal from the node arrays. Removed rectangles are skipped
+and compacted during `locate`.
 
-## Correctness Notes
+## Complexity, in practice
 
-- Tree insertion uses a faster decomposition that may introduce **extra rectangle candidates**.
-- This does **not** affect correctness because every candidate is checked by exact geometry (`SSCurSegIntWith`).
-- Lazy deletion only delays physical removal from node arrays; removed rectangles are skipped and compacted during locate.
+With `N` segments and `C` candidate pairs generated by rectangle overlap:
 
----
+- preprocessing and sorting — `O(N log N)`;
+- sweep, candidate generation and verification — roughly `O(N log N + C)`.
 
-## Complexity (practical view)
+Memory is linear, plus per-node storage sized to the peak occupancy measured in the first pass.
 
-Let:
+## Performance and degenerate cases
 
-- `N` = number of segments
-- `C` = number of generated candidate pairs (rectangle overlap candidates)
+### Against Balaban fast
 
-Then practical cost is:
+In practical tests [Balaban fast](Suboptimal-algorithm) is consistently several times faster than
+`rectangles`. Speed is not why this algorithm is here.
 
-- preprocessing/sorting: `O(N log N)`
-- sweep + candidate generation/verification: approximately `O(N log N + C)`
+### Robustness
 
-Memory is linear plus per-node storage sized by observed peak occupancy (precomputed in the first pass).
+Robustness on degenerate input is. The method reduces to pairwise exact segment checks after a
+broad-phase rectangle filter, and degenerate rectangle-overlap situations are easy to handle
+correctly.
 
----
+That matters because of how the alternative had to be built. For the Balaban family, full
+degeneracy handling required reducing line-segment processing to [integer
+geometry](Degenerate-cases). With `rectangles`, robust handling can be implemented for
+**floating-point** segment representations as well — which is the only practical option for
 
-## Practical Performance and Degenerate Cases
+- circular arcs,
+- other non-linear objects,
 
-### Relative speed vs Balaban fast
+where an integer representation is significantly harder and may demand very high-precision
+integer arithmetic beyond the 128-bit operations that are practically available — see
+[Exact integer arithmetic](Exact-integer-arithmetic) for where that ceiling comes from.
 
-- In practical tests, `Balaban fast` is consistently several times faster than `rectangles`.
+### Against the simple sweep
 
-### Robustness to degeneracies
+On degeneracy robustness, `rectangles` is most comparable to the
+[simple plane sweep](Simple-plane-sweep). The sweep can be faster in two regimes:
 
-- The key strength of `rectangles` is robustness for degenerate input.
-- The method naturally reduces to pairwise exact segment checks after broad-phase rectangle filtering.
-- Degenerate rectangle-overlap situations are easy to handle correctly.
+- **very sparse intersections** — on average at most ~0.5 intersections per segment;
+- **very dense intersections** — more than `N/100` intersections per segment on average.
 
-For the Balaban family, full degeneracy handling required reducing line-segment processing to integer geometry.  
-With `rectangles`, robust handling can be implemented for floating-point segment representations as well.
+In both the advantage is usually moderate, about 1.5× to 2×. In the mid-range of
+intersections-per-segment density `rectangles` is often faster, sometimes by a large margin.
 
-This is especially important for:
+## When to use it
 
-- circular arcs
-- other non-linear objects
+When robustness on degenerate input is a primary requirement; when floating-point segment
+representations must be supported robustly; when non-linear primitives such as arcs matter; or
+when a rectangle-overlap broad phase suits the expected input family.
 
-For such objects, integer representations are significantly harder and may require very high-precision integer arithmetic beyond practically available 128-bit operations.
+As with the other algorithms, the registrar type controls what is stored — count only,
+per-segment statistics, or pairs and points. See [Intersection registrars](Intersection-registrars).
 
-### Comparison with simple sweep
+## Integration points
 
-In terms of degeneracy robustness, `rectangles` is most comparable to `simple sweep`.
+| Concern | Where |
+|---|---|
+| Main implementation | `rect_find_intersections` in `rectangles_isect.h` |
+| Dispatch | `find_int`, `RegisterAllIntersection` in `test_coll.cpp` |
+| CLI help | `options_base.h` (`A=32`) |
+| Enum and name | `utils.h` — `_Algorithm::rectangles`, `alg_names` |
+| Bounding boxes | `get_sorted_bounds`, `get_seg_min`, `get_seg_max` in the collections |
 
-`simple sweep` can be faster in two regimes:
+## See also
 
-1. **Very sparse intersections**: on average, at most ~0.5 intersections per segment.
-2. **Very dense intersections**: more than `N/100` intersections per segment on average.
-
-In those regimes, the speed advantage is usually moderate (about `1.5x–2x`).
-
-In the mid-range of intersections-per-segment density, `rectangles` is often faster, sometimes by a large margin.
-
----
-
-## Integration Points
-
-- Main implementation: `rectangles_isect.h` → `rect_find_intersections`
-- Dispatch: `test_coll.cpp` (`find_int`, `RegisterAllIntersection`)
-- CLI help: `options_base.h` (`A=32`)
-- Enum/name: `utils.h` (`_Algorithm::rectangles`, `alg_names`)
-
----
-
-## When to Use
-
-This algorithm is useful when:
-
-- robustness for degenerate cases is a primary requirement;
-- floating-point segment representations must be supported robustly;
-- non-linear primitives (e.g., arcs) are important;
-- a broad-phase based on rectangle overlap is beneficial for the expected input family.
-
-As with other algorithms, registrar type controls what is stored (count only, per-segment stats, pairs/points).
+- [Simple plane sweep](Simple-plane-sweep) — the same final intersection test, no filter
+- [Suboptimal algorithm](Suboptimal-algorithm) — faster, less robust
+- [Degenerate cases](Degenerate-cases) — the integer route to the same robustness
+- [Exact integer arithmetic](Exact-integer-arithmetic) — and its 128-bit ceiling
+- [Bentley & Ottmann](Bentley-Ottmann) — what `-a32` means in `master`
+- [Branches](Branches)

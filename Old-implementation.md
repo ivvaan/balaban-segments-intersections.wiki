@@ -1,5 +1,8 @@
 # Old Implementation (Function-Pointer Based)
 
+> **Branch:** `master` only  
+> **Level:** overview · [branch differences](Branches)
+
 ## Overview
 
 The old implementation uses a **function-pointer based** design pattern for segment handling. This approach provides flexibility by allowing different segment types to be plugged in without modifying the algorithm code. Segments are passed as opaque `void*` pointers to hide their internal structure, and all segment operations are performed through function pointers (Segment Handling Functions — SHF).
@@ -20,19 +23,22 @@ The old implementation uses a **function-pointer based** design pattern for segm
 
 All segment operations are abstracted through the following function pointer types (defined in `intersection_finder.h`):
 
-### Function Pointer Types
-```
-typedef bool (*FBelow)(REAL x, PSeg s1, PSeg s2); 
-typedef int4 (*FFindAndRegIPoints)(PSeg s1, PSeg s2, PRegObj reg_obj); 
-typedef int4 (*FFindAndRegIPointsInStripe)(REAL b, REAL e, PSeg s1, PSeg s2, PRegObj reg_obj); 
-typedef int4 (*FIsIntersectInStripe)(REAL b, REAL e, PSeg s1, PSeg s2); 
-typedef void (*FGetPoint)(PSeg s, REAL& x, REAL& y); 
-typedef int4 (FUnder)(PSeg s1, PSeg s2); 
-typedef int4 (FFindAndRegIPointOnRightOfSWL)(REAL swl_x, PSeg s1, PSeg s2, TPlaneVect p1, TPlaneVect p2); 
-typedef REAL (*FYAtX)(PSeg s, REAL X); 
-typedef void (FRegIntersection)(PRegObj reg_obj, PSeg s1, PSeg s2, int4 n, TPlaneVect p);
-```
+### Function pointer types
 
+Verbatim from `intersection_finder.h`:
+
+```cpp
+typedef bool  (*FBelow)(REAL x, PSeg s1, PSeg s2);
+typedef int4  (*FFindAndRegIPoints)(PSeg s1, PSeg s2, PRegObj reg_obj);
+typedef int4  (*FFindAndRegIPointsInStripe)(REAL b, REAL e, PSeg s1, PSeg s2, PRegObj reg_obj);
+typedef int4  (*FIsIntersectInStripe)(REAL b, REAL e, PSeg s1, PSeg s2);
+typedef void  (*FGetPoint)(PSeg s, REAL& x, REAL& y);
+typedef int4  (*FUnder)(PSeg s1, PSeg s2);
+typedef int4  (*FFindAndRegIPointOnRightOfSWL)(REAL swl_x, PSeg s1, PSeg s2,
+                                               TPlaneVect* p1, TPlaneVect* p2);
+typedef REAL  (*FYAtX)(PSeg s, REAL X);
+typedef void  (*FRegIntersection)(PRegObj reg_obj, PSeg s1, PSeg s2, int4 n, TPlaneVect* p);
+```
 ### Detailed SHF Descriptions
 
 | # | Function | Purpose | Parameters | Used By |
@@ -82,10 +88,10 @@ The old implementation provides the following algorithms, each using specific SH
 
 | Algorithm | Public Method | SHF Used | Complexity | Note |
 |-----------|---------------|----------|-----------|------|
-| **Suboptimal (Fast)** | `balaban_fast()` | 1, 2, 3, 4, 9 | O(N log N + K) | Divide-and-conquer with segment bubbling |
-| **Suboptimal (Memory-Saving)** | `balaban_memory_save()` | 1, 2, 3, 4, 9 | O(N log N + K) | Avoids `R` array by using ring buffer on `L` |
-| **Suboptimal (Parallel)** | `fast_parallel()` | 1, 2, 3, 4, 9 | O(N log N + K) per thread | Multi-threaded, independent stripe processing |
-| **Suboptimal (Pairs Only)** | `balaban_no_ip()` | 1, 3, 4, 6, 9 | O(N log N + K) | Line segments only; no intersection points; Y-value caching |
+| **Suboptimal (Fast)** | `balaban_fast()` | 1, 2, 3, 4, 9 | O(N log² N + K) | Divide-and-conquer with segment bubbling |
+| **Suboptimal (Memory-Saving)** | `balaban_memory_save()` | 1, 2, 3, 4, 9 | O(N log² N + K) | Avoids the `R` array by filling `L` alternately from each end |
+| **Suboptimal (Parallel)** | `fast_parallel()` | 1, 2, 3, 4, 9 | O(N log² N + K) per thread | Multi-threaded, independent stripe processing |
+| **Suboptimal (Pairs Only)** | `balaban_no_ip()` | 1, 3, 4, 6, 9 | O(N log² N + K) | Line segments only; no intersection points; Y-value caching |
 | **Optimal** | `balaban_optimal()` | 1, 2, 3, 4, 5, 9 | O(N log N + K) guaranteed | With staircase inheritance |
 
 ### Specialized Algorithms
@@ -94,21 +100,22 @@ The old implementation provides the following algorithms, each using specific SH
 |-----------|---------------|----------|-----------|------|
 | **Bentley & Ottmann** | `bentley_ottmann()` | 1, 3, 8, 9 | O((N + K) log N) | Event-driven sweep with binary tree |
 
-## Key Implementation Characteristics
+## Why it is still here
 
-### Advantages
-- **Simple interface**: Single class instantiation with function pointer setup
-- **Backward compatibility**: Well-established design pattern
-- **Flexible segment types**: New segment types need only SHF implementation
-- **No compilation overhead**: Function pointers avoid template bloat
-- **Clear separation of concerns**: Algorithm and geometry are loosely coupled
+The Old implementation was the original one, and it is kept for three concrete reasons:
 
-### Disadvantages
-- **Limited degenerate case handling**: Modifying algorithm implementation required (not just SHF)
-- **Runtime indirection**: Function pointer calls have overhead compared to inlined templates
-- **Opaque segments**: Type safety is lost with `void*` pointers
-- **Less optimal code generation**: Compiler cannot optimize across function pointer boundaries
-- **Difficult to debug**: Function pointer indirection obscures call stacks
+- it is the **only** place where [Bentley & Ottmann](Bentley-Ottmann) and the
+  [intersecting-pairs-only variant](Intersecting-pairs-only-algorithm) are implemented;
+- it is an independent second implementation of the same algorithms, so running `-i3` and
+  comparing the two intersection counts is a cheap correctness check;
+- it is easier to read than the template code, because there is exactly one copy of each
+  procedure rather than several specializations generated by the compiler.
+
+Its cost is equally concrete. Every geometric predicate is an indirect call the compiler cannot
+inline or reason across, which is most of the gap against the
+[New implementation](New-implementation); segments are `void*`, so nothing is type-checked; and
+because the algorithms read coordinates directly, supporting a new kind of geometry means editing
+the algorithms rather than adding a collection.
 
 ## Adapter Pattern: `SegmentFunctions<T>`
 
@@ -152,6 +159,7 @@ void trivial(uint4 n, PSeg sgm[]);
 void simple_sweep(uint4 n, PSeg Scoll[]);
 // Balaban variants 
 void balaban_fast(uint4 n, PSeg _Scoll[]); 
+void balaban_no_recursion(uint4 n, PSeg _Scoll[]); 
 void balaban_memory_save(uint4 n, PSeg _Scoll[]); 
 void balaban_no_ip(uint4 n, PSeg _Scoll[]); 
 void balaban_optimal(uint4 n, PSeg _Scoll[]); 
@@ -174,43 +182,38 @@ void bentley_ottmann(uint4 n, PSeg _Scoll[]);
 | **Code generation** | Indirect function calls | Inlined, optimized code |
 | **Encapsulation** | Hidden behind `void*` | Duck-typing via interface |
 
-## Historical Context
+## Tuning constants
 
-The old implementation was the original approach, providing a working baseline for all algorithms. It remains valuable for:
-- Understanding algorithm fundamentals without C++ template complexity
-- Comparing performance with the newer template-based approach
-- Educational purposes and algorithm validation
-- Legacy code compatibility
-- Verifying correctness against function-pointer implementation
+The Old implementation carries its own copies of the constants used by the optimal variant, and
+they do **not** match the New implementation's:
 
-## Degenerate Cases Handling
+| Constant | Old (`intersection_finder.h`) | New (`optimal_finder.h`) |
+|---|---|---|
+| `max_call` | 16 (and 18 as the default argument of `FindR` / `msFindR`) | 32 |
+| `inherit_each` | 16 | 15 |
+| `inherit_offset` | `inherit_each / 2` = 8 | `inherit_each / 2` = 7 |
+| `big_staircase_threshold` | `inherit_each * 8` = 128 | 64 |
 
-One of the most significant limitations of the old 
-implementation is handling of degenerate cases:
+See [Optimal algorithm](Optimal-algorithm) for what they control.
 
-**Examples of degenerate cases:**
-- Segments with coinciding endpoints
-- Overlapping segments (collinear segments)
-- Segments touching at a single point
-- Segments with identical coordinates
+## Degenerate cases
 
-**Old approach limitation:**
-- The algorithm implementation has direct access to coordinates
-- To handle degenerate cases, the algorithm logic itself must be modified
-- This requires changes across multiple functions: `Split`, `Merge`, `FindInt`, etc.
-- Changes may affect all segment types, even those not experiencing degeneracies
+The Old implementation does not handle them, and cannot be made to without surgery: because the
+algorithms read coordinates directly, teaching them about coinciding endpoints, collinear
+overlaps or several endpoints on one vertical line means editing `Split`, `Merge`, `FindInt`,
+`FindIntI` and `SearchInStrip` — and those edits would slow down every segment type, including
+the ones with no degeneracies at all.
 
-**New approach advantage:**
-- The segment collection interface handles all geometric details
-- Degenerate cases are resolved by the `SegmentsColl` implementation
-- Algorithm logic remains unchanged
-- Different segment types can handle degeneracies differently
+The [New implementation](New-implementation) moved every geometric decision into the collection
+precisely so that this would not be necessary. The `degenerate_cases` branch is that idea carried
+out: the algorithms there are untouched, and a new collection does the work. See
+[Degenerate cases](Degenerate-cases).
 
-## Related Documentation
+## See also
 
-- [New Implementation](New-implementation) — template-based alternative approach
-- [Trivial Algorithm](Trivial-algorithm) — simplest O(N²) algorithm
-- [Simple Plane Sweep](Simple-plane-sweep) — classical event-driven approach
-- [Suboptimal Algorithm](Suboptimal-algorithm) — core Balaban algorithm
-- [Optimal Algorithm](Optimal-algorithm) — improved Balaban variant
-- [Bentley & Ottmann](Bentley-&-Ottmann) — alternative sweep-line algorithm
+- [New implementation](New-implementation) — what replaced this
+- [Branches](Branches) — the Old implementation exists only in `master`
+- [Bentley & Ottmann](Bentley-Ottmann) — implemented here and nowhere else
+- [Intersecting pairs only](Intersecting-pairs-only-algorithm) — likewise
+- [Suboptimal algorithm](Suboptimal-algorithm) · [Optimal algorithm](Optimal-algorithm)
+- [Trivial algorithm](Trivial-algorithm) · [Simple plane sweep](Simple-plane-sweep)

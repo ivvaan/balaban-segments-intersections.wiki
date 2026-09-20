@@ -1,6 +1,9 @@
 # Fantastic Performance: Beating the Theoretical Limit
 
-## The Incredible Result
+> **Branch:** `master` only · the effect itself is not branch-specific, but the command lines below use `master`-only flags  
+> **Level:** overview · [branch differences](Branches)
+
+## The incredible result
 
 For **line segments with uniformly random endpoint distributions**, the Balaban fast algorithm achieves something remarkable:
 
@@ -8,9 +11,9 @@ For **line segments with uniformly random endpoint distributions**, the Balaban 
 
 This is not just fast—it's *theoretically impossible* ... or is it?
 
-## Why This Seems Impossible
+## Why this seems impossible
 
-### The Theoretical Ceiling
+### The theoretical ceiling
 
 For uniformly random segment endpoints:
 - **On average, only 1 in 4.32 segment pairs intersects**
@@ -20,58 +23,74 @@ For uniformly random segment endpoints:
 Maximum theoretical speedup = (Total pairs checked) / (Intersecting pairs found) = 4.32 pairs per 1 intersection ≤ 4.32x faster than trivial
 
 
-### The Paradox
+### The paradox
 
 Yet Balaban's fast algorithm achieves **~7x speedup**, significantly exceeding this theoretical maximum.
 
-## Why Balaban's Algorithm Breaks the Ceiling
+## Why Balaban's algorithm breaks the ceiling
 
-The answer lies not in the algorithm's logic, but in **how modern processors execute it**:
+The answer is not in the algorithm's logic but in **how a modern processor executes it**. The
+usual suspects are cache locality and branch prediction, and it is tempting to credit both. One
+of them can be tested.
 
-### 1. **Cache Efficiency**
+### What was measured
 
-- **Trivial algorithm**: Random, scattered access patterns across segment data—poor cache utilization
-- **Balaban's algorithm**: Hierarchical stripe-based processing with **locality of reference**—segments are processed in contiguous groups, maximizing cache hits
+A simple cache-friendly version of the trivial algorithm was written, finding intersections in
+blocks so that the segment data stays resident while it is being used. **It was not appreciably
+faster.**
 
-**Result**: Fewer cache misses, higher throughput per instruction
+That is a useful negative result. If poor cache behaviour were what holds the trivial algorithm
+back, blocking it should have recovered a large part of the gap, and it did not. So the cache
+explanation loses most of its force: whatever the trivial algorithm is spending its time on, it
+is not mainly waiting for memory.
 
-### 2. **Branch Prediction**
+### What is left
 
-- **Trivial algorithm**: Unpredictable conditional branches (many "no intersection" cases scattered randomly)
-- **Balaban's algorithm**: Highly predictable access patterns within stripes—modern CPU branch prediction succeeds more often
+By elimination, the **branch predictor** is the likely culprit — though this is inference from
+the experiment above rather than a direct measurement, and no misprediction counters were
+collected.
 
-**Result**: Fewer pipeline stalls and misprediction penalties
+The reasoning is straightforward. The trivial algorithm tests pairs in an order unrelated to
+geometry, so the outcome of each intersection test is essentially a coin flip the predictor
+cannot learn: roughly one pair in 4.32 intersects, scattered at random. Every mispredicted branch
+costs a pipeline flush, and there are `N(N−1)/2` of these tests.
 
-### 3. **CPU Pipeline Efficiency**
+Balaban's algorithm asks a different question in a different order. Inside a stripe it walks a
+staircase from a known position outwards and stops at the first miss, so a run of hits followed
+by one miss is the normal shape of the loop — and that is exactly the shape a predictor learns
+well. The work is also structured so that most pairs are never tested at all, which removes the
+unpredictable branches rather than merely predicting them better.
 
-The hierarchical divide-and-conquer approach creates:
-- Better instruction-level parallelism
-- More predictable control flow
-- Reduced memory stalls
-- Better utilization of superscalar execution units
+Cache behaviour and instruction-level parallelism presumably still contribute something; the
+point of the experiment is that they are not the whole story, and probably not the largest part
+of it.
 
-## The Key Insight
+## The key insight
 
-**The trivial algorithm is not memory-optimal or cache-aware; it's just simple.** Once you organize the computation to reduce cache misses and branch mispredictions, you can exceed the theoretical limit based purely on *intersection count*.
+The ceiling of 4.32 is real, but it bounds the wrong quantity. It counts *operations* — how many
+pair tests you can avoid — and says nothing about what one test costs. Once the computation is
+organised so that the tests it does perform are ones the processor can execute at full speed,
+while the ones it skips were the expensive unpredictable kind, the bound stops applying.
 
-This is a perfect example of how **algorithmic complexity theory** (which counts operations) and **real-world performance** (which depends on hardware characteristics) can diverge dramatically.
+This is a clean example of complexity theory and real-world performance measuring different
+things. Neither is wrong; they are just not the same axis.
 
-## Validation: Measuring "Fantastic" Efficiency
+## Validating it: the ICT metric
 
-### Using the Intersection Check Time (ICT) Metric
+### Intersection Check Time
 
 To verify this fantastic behavior, run the program with the `-e` flag and include the trivial algorithm:
 ```
 seg_int -a133 -sl -dr -rC -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`),  [Fast](Suboptimal-algorithm) (`4`), and [Memory save](Suboptimal-with-smaller-memory-usage)  (128)
-- `-e`: Enable Intersection Check Time (ICT) output
+- `-a133` = 1 + 4 + 128: [trivial](Trivial-algorithm), [fast](Suboptimal-algorithm) and [memory-saving](Suboptimal-with-smaller-memory-usage). The last one exists only in `master`
+- `-e`: report results in Intersection Check Time (ICT) units. Plain `-e` derives the ICT from the trivial algorithm's own run, which is why `-a` must include `1`; `-e2.5` would instead take 2.5 ns as a given
 - `-rC`: registration - just count, but using full scale intersection finding function 
-wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
-- `-sl -dr  -i2 -n70000`: Line segments, [random distribution](Random-distribution), new implementation, 70,000 segments
+without [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
+- `-sl -dr -i2 -n70000`: `y = a·x + b` line segments, [Random distribution](Random-distribution), [New implementation](New-implementation) (`-i2` is a `master`-only flag), 70 000 segments
 
-### Interpreting ICT Results
+### Reading the numbers
 
 **ICT = Time to find one intersection / (Time per check by trivial algorithm)**
 
@@ -81,7 +100,7 @@ wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimization
 | ICT = 1.0 | Still "Fantastic" (equivalent to  checking somehow given a list of intersecting pairs ) |
 | ICT > 1.0 | Baseline: Less efficient than checking somehow given a list of intersecting pairs |
 
-### Expected Output
+### Expected output
 
 ```
 alg=fast 'no R'; inters. numb=    569882450; exec time=1.97797;
@@ -99,15 +118,7 @@ fast 'no R' finds one intersection in  0.640 ICT
 
 **Values below 1.0 ICT prove the algorithm is faster at finding intersections than the trivial approach is at merely checking intersection existence.**
 
-## Why This Happens
-
-The magic comes from the **combination of three hardware phenomena**:
-
-1. **Spatial locality**: Processing segments in stripes keeps related data in L1/L2 cache
-2. **Temporal locality**: Each stripe's data is reused multiple times before being evicted from cache
-3. **Predictable control flow**: Reduced branch mispredictions eliminate pipeline flushes
-
-## A Caveat: 100% Intersections Break the Magic
+## A caveat: 100 % intersections break the magic
 
 This fantastic speedup applies even to very dense intersection distributions. 
 Namely, it works up to 90% or even more of all the pairs intersects but not 100%.
@@ -119,8 +130,10 @@ When every segment intersects every other segment (e.g., `-dc` flag for circular
 - Balaban's algorithms lose their advantage (although only a few percent). 
 
 
-**Why?** When K = N²/2, there's no opportunity to skip checks. 
-Cache and branch prediction provide no benefit.
+**Why?** When `K = N²/2` there is nothing to skip, and nothing left to mispredict either: every
+test succeeds, so the branch is perfectly predictable for the trivial algorithm too. Both
+advantages disappear at once, and what remains is Balaban's bookkeeping overhead — which is why
+it ends up slightly *behind*.
 ### Test
 
 100% intersections
@@ -128,13 +141,13 @@ Cache and branch prediction provide no benefit.
 seg_int -a133 -sl -dc -rC -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`),  [Fast](Suboptimal-algorithm) (`4`), and [Memory save](Suboptimal-with-smaller-memory-usage)  (128)
-- `-e`: Enable Intersection Check Time (ICT) output
+- `-a133` = 1 + 4 + 128: [trivial](Trivial-algorithm), [fast](Suboptimal-algorithm) and [memory-saving](Suboptimal-with-smaller-memory-usage). The last one exists only in `master`
+- `-e`: report results in Intersection Check Time (ICT) units. Plain `-e` derives the ICT from the trivial algorithm's own run, which is why `-a` must include `1`; `-e2.5` would instead take 2.5 ns as a given
 - `-rC`: registration - just count, but using full scale intersection finding function 
-wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
+without [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
 - `-sl -dc -i2 -n70000`: Line segments, [circle distribution](Circle-distribution), new implementation, 70,000 segments
 
-#### Expected Output
+#### Expected output
 
 ```
 alg=fast 'no R'; inters. numb=   2449965000; exec time=6.03657;
@@ -149,18 +162,18 @@ fast finds one intersection in  1.366 ICT
 fast 'no R' finds one intersection in  1.380 ICT
 ```
 
-Around 90% intersections (intersection persentage = 1 / # ICT for trivial)
+Around 90% intersections (intersection percentage = 1 / # ICT for trivial)
 ```
 seg_int -a133 -sl -dp -p15 -rc -i2 -n70000 -e
 ```
 **Parameters**:
-- `-a133`: Run  [Trivial](Trivial-algorithm) (`1`),  [Fast](Suboptimal-algorithm) (`4`), and [Memory save](Suboptimal-with-smaller-memory-usage)  (128)
-- `-e`: Enable Intersection Check Time (ICT) output
+- `-a133` = 1 + 4 + 128: [trivial](Trivial-algorithm), [fast](Suboptimal-algorithm) and [memory-saving](Suboptimal-with-smaller-memory-usage). The last one exists only in `master`
+- `-e`: report results in Intersection Check Time (ICT) units. Plain `-e` derives the ICT from the trivial algorithm's own run, which is why `-a` must include `1`; `-e2.5` would instead take 2.5 ns as a given
 - `-rC`: registration - just count, but using full scale intersection finding function 
-wihout [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
+without [Intersecting pairs only](Intersecting-pairs-only-algorithm) optimizations
 - `-sl -dp -p15 -i2 -n70000`: Line segments, [parameter p=15 distribution](Param-distribution), new implementation, 70,000 segments
 
-#### Expected Output
+#### Expected output
 
 ```
 alg=fast 'no R'; inters. numb=   2213963511; exec time=5.21218;
@@ -179,11 +192,18 @@ fast 'no R' finds one intersection in  1.021 ICT
 
 **The "impossible" speedup is real, but it's not about beating mathematics—it's about processor physics.**
 
-Balaban's fast algorithm:
-- ✓ Exploits cache hierarchy effectively
-- ✓ Maintains branch prediction accuracy  
-- ✓ Achieves 7-9x speedup on random distributions compared to trivial
-- ✓ Proves that algorithmic complexity and real-world speed are different dimensions
+Balaban's fast algorithm reaches 7–9× over the trivial one on random distributions, past a bound
+that counts only intersections. A blocked, cache-friendly trivial algorithm does not close that
+gap, which points at the branch predictor rather than the memory hierarchy as the thing being
+won. And the effect vanishes exactly where it should: when every pair intersects, there is
+nothing left to skip or to mispredict.
 
 This result beautifully demonstrates that **a smart algorithm combined with modern hardware can achieve performance that naive theoretical analysis predicts as impossible**.
 
+## See also
+
+- [Trivial algorithm](Trivial-algorithm) — the baseline and the source of the ICT unit
+- [Random distribution](Random-distribution) — where the 4.32 comes from
+- [Circle distribution](Circle-distribution) — the 100 %-intersection case that breaks the effect
+- [Param distribution](Param-distribution) — the ~90 % case
+- [Suboptimal algorithm](Suboptimal-algorithm) · [Command line](Command-line)

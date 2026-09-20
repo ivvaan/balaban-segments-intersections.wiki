@@ -1,5 +1,8 @@
 # Intersecting-pairs-only Algorithm (Optimized Version for Finding Intersection Pairs)
 
+> **Branch:** `master` only · the underlying idea also lives inside the New implementation collections in both branches  
+> **Level:** overview · [branch differences](Branches)
+
 ## Core Idea
 
 This is a special optimized version of the Balaban algorithm that is capable of finding only intersecting pairs of segments. The algorithm leverages the straightness properties of line segments to significantly accelerate the computation by replacing complex intersection checking with simple Y-coordinate comparisons.
@@ -15,7 +18,7 @@ To find intersecting pairs of line segments within a vertical stripe, it is poss
 
 #### Right end location
 - When searching for intersections of the current segment 
-["down the staircase"](Spllit), to check the intersection with the next stair it is enough to check that the rightmost point of 
+["down the staircase"](Split), to check the intersection with the next stair it is enough to check that the rightmost point of 
 the segment in the strip (this can be the end of the segment or the point where it is cut off by the strip) lies below this stair.
 
 ## Implementation
@@ -51,7 +54,7 @@ In the [New](New-implementation) implementation, the concept is integrated as an
 
 ### IMPORTANT!!!
 
-To correctly cache all nessesary segments `SetCurSegCutBE()` needs additional calls compared to non 
+To correctly cache all necessary segments `SetCurSegCutBE()` needs additional calls compared to non 
 caching situation. If you implement your own segment collection caching by `SetCurSegCutBE()` calls,
 **CYourCollection::get_coll_flag(_Coll_flags::needs_SetCurSegCutBE_at_start) must return _Coll_flag_state::state_true**
 
@@ -93,8 +96,9 @@ appropriate pairs found.
 
 ## Complexity Analysis
 
-- **Time Complexity**: $O(N log^2 N + K)$ similar to the full Balaban algorithm
-- **Space Complexity**: Increased compared to full algorithm since Y-coords storing array is used
+- **Time**: **O(N log² N + K)** — the same as the full suboptimal algorithm; what changes is the
+  constant in front of `K`, not the shape.
+- **Space**: one extra `REAL` per segment for the cached `Y` values (`chopped_Y`).
 - **Practical Performance**: Actual speedup depends on:
   - Cost of geometric predicates in the segment collection implementation
   - Cache locality of Y-value access patterns

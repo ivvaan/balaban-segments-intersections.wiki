@@ -1,8 +1,13 @@
 # Suboptimal Algorithm with Smaller Memory Usage (Memory-Saving Variant)
 
+> **Branch:** `master` only  
+> **Level:** overview · [branch differences](Branches)
+
 ## Overview
 
-The **memory-saving variant** of the suboptimal Balaban algorithm (`CMemSaveIntFinder`) eliminates the traditional **R array** through a clever **alternating buffer** approach. Instead of maintaining separate `L` and `R` arrays, it reuses the `L` array itself by alternating between filling from the beginning and the end.
+The **memory-saving variant** of the suboptimal Balaban algorithm (`CMemSaveIntFinder`) eliminates the traditional **R array** with an **alternating buffer**: instead of keeping `L` and `R` side by side, it reuses the `L` array alone, filling it from the front on one Split-Merge cycle and from the back on the next.
+
+> This is *not* a ring buffer. Nothing wraps around and there is no modular indexing — the fill simply changes ends, and which end is current is tracked by the `from_begin` flag.
 
 This optimization reduces memory usage by approximately **4N bytes per segment** (one `int4` array) while maintaining O(N log² N + K) time complexity.
 
@@ -111,13 +116,16 @@ Q array: [q0 q1] (staircase q0 q1 )
 | **Time complexity** | O(N log² N + K) | O(N log² N + K) |
 | **Suitable for** | Normal cases | Memory-constrained systems |
 
-## Disadvantages and Limitations
+## What it costs
 
-1. **Higher code complexity**: Direction tracking adds conditional logic throughout
-2. **Reduced cache locality**: Random access between array start and end
-3. **Less maintainable**: Harder to debug and understand than simple L ↔ R pattern
-4. **Marginal savings**: Only saves one `int4*` pointer array; segment data still dominates
-5. **No performance benefit**: Actually slightly slower due to pointer arithmetic
+The saving is one `int4` array of length VC(S) — about `4·VC` bytes, which next to the segment
+data itself is small. In exchange the fill direction has to be tracked through `Split`, `Merge`,
+`InsDel` and `SearchInStrip`, every one of which grows a branch, and access alternates between
+the two ends of one array instead of streaming through two.
+
+Measured, it comes out slightly **slower** than the plain variant — in the benchmark output it
+appears as `fast 'no R'` and typically trails `fast` by a few percent. Treat it as a
+demonstration that the `R` array can be eliminated, not as the variant to reach for.
 
 ## Usage
 
@@ -134,7 +142,7 @@ Q array: [q0 q1] (staircase q0 q1 )
 | Variant | Array Count | Class | Characteristics |
 |---------|------------|-------|-----------------|
 | **Fast** | 2 (L, R) | `CFastIntFinder` | Standard divide-and-conquer, simple |
-| **Memory-Save** | 1 (L as alternating buffer) | `CMemSaveIntFinder` | Alternating buffer, complex, memory-efficient |
+| **Memory-Save** | 1 (`L`, filled alternately from each end) | `CMemSaveIntFinder` | Alternating buffer, complex, memory-efficient |
 | **Optimal** | 2 (L, R) + inherited | `COptimalIntFinder` | Staircase inheritance, O(N log N + K) |
 | **Parallel** | Multiple copies | `CFastIntFinder` with threading | Thread-local collections |
 
@@ -162,10 +170,12 @@ template<class SegmentsColl> void find_intersections(SegmentsColl& segments);
 
 **Results**: Available through segment collection's registrator object
 
-## Related Documentation
+## See also
 
-- [Suboptimal Algorithm](Suboptimal-algorithm) — Core fast variant
-- [Optimal Algorithm](Optimal-algorithm) — O(N log N + K) with staircase inheritance
-- [New Implementation](New-implementation) — Template-based design overview
-- [Fast Algorithm Performance](Fast-algorithm) — Detailed performance analysis
+- [Suboptimal algorithm](Suboptimal-algorithm) — the variant this modifies
+- [Split](Split) — including `CMemSaveIntFinder::Split` and its `INT_MAX` marking
+- [Optimal algorithm](Optimal-algorithm) — O(N log N + K) with staircase inheritance
+- [New implementation](New-implementation)
+- [Fantastic speed for the Random distribution](Fantastic-speed-for-Random-distribution) — where `fast 'no R'` appears in the numbers
+- [Branches](Branches) — this variant exists only in `master`
 

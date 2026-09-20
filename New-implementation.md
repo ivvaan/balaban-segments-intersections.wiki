@@ -1,257 +1,256 @@
-# New Implementation (Template-Based)
+# New implementation (templates)
 
-## Overview
+> **Branch:** both branches · the two branches differ substantially; differences flagged inline  
+> **Level:** overview · [branch differences](Branches)
 
-The new implementation uses a **template-based approach** to segment handling. Unlike the old function-pointer design, segment handling functions (SHF) have **compile-time linkage** through duck typing. This enables compile-time optimization and inlining, resulting in **significantly faster code generation** compared to runtime function pointer indirection.
+The algorithms never touch coordinates. They work with **integer indices** — segment numbers and
+endpoint numbers — and ask a *segment collection* every geometric question they have. The
+collection is a template parameter, so those questions are resolved at compile time and inline,
+with no indirection.
 
-### Key Design Principles
-
-1. **Template-based segment collections**: Segments are accessed through a template interface, not opaque `void*` pointers
-2. **Duck typing**: The algorithm works with any type that implements the required interface
-3. **Compile-time optimization**: Inlining and specialization produce faster, tighter code
-4. **Degenerate case handling at collection level**: The segment collection interface handles all edge cases, leaving algorithm code unchanged
-
-## Segment Collection Interface (SegmentsColl)
-
-To use the new implementation, you must implement a segment collection class that provides the following interface. The template parameter is the type of intersection registrator used for reporting results.
-
-### Endpoint and Segment Enumeration
-
- **Segments** are numbered from `0` to `N-1`. The relationship between segments and endpoints depends on the implementation:
-
-- **Example (CLine1SegmentCollection)**: Segment `i` has endpoints `2i` (begin) and `2i+1` (end)
-- **Example (CArcSegmentCollection)**: Segment `i` has endpoints `6i` (begin), `6i+3` (end).
-
-**Critical requirement**: The segment collection must provide static methods `get_segm(endpoint_num)` and `is_last(endpoint_num)` to convert between endpoints and segment numbers.
-
-### Segment Handling Function Methods
-
-The segment collection must implement the following methods:
-
-| # | Method Signature | Purpose |
-|---|------------------|---------|
-| 1 | `void SetCurStripe(uint4 left, uint4 right)` | Set current vertical stripe bounds using left and right endpoint numbers |
-| 2 | `bool LBelow(int4 s1, int4 s2)` | Check if segment **s1** is below **s2** on the **left** vertical line (at left bound of stripe) |
-| 3 | `bool RBelow(int4 s1, int4 s2)` | Check if segment **s1** is below **s2** on the **right** vertical line (at right bound of stripe) |
-| 4 | `void SetCurPoint(uint4 p)` | Set **p** (endpoint number) as current point |
-| 5 | `bool UnderCurPoint(int4 s)` | Check if segment **s** is under the current point |
-| 6 | `void PrepareEndpointsSortedList(uint4* epoints)` | Get sorted array of all endpoint numbers (by X-coordinate) |
-| 7 | `void SetCurSeg(uint4 s)` | Set segment **s** as current segment |
-| 8 | `bool TrivCurSegIntWith(int4 s)` | Find and register intersections of current segment with **s** (trivial check: only endpoints involved) |
-| 9 | `bool SSCurSegIntWith(int4 s)` | Find and register intersections of current segment with **s** (simple sweep: full segment overlap check) |
-| 10 | `bool FindCurSegIntUpWith(int4 s)` `auto FindCurSegIntUpWith(int4* s, int4* last)` | Find and register intersections with **s** **above** current position in current stripe. Second overload - same for segments from s to last, returns first non intersecting segment |
-| 11 | `bool FindCurSegIntDownWith(int4 s)` `auto FindCurSegIntDownWith(int4* s, int4* last)` | Find and register intersections with **s** **below** current position in current stripe. Second overload - same for segments from s to last, returns first non intersecting segment |
-| 12 | `bool IsIntersectsCurSegUp(int4 s)` | Check if current segment intersects **s** **above** (no registration) |
-| 13 | `bool IsIntersectsCurSegDown(int4 s)` | Check if current segment intersects **s** **below** (no registration) |
-| 14 | `void SetCurSegCutBE(uint4 s)` | Set segment **s** and clip it to current stripe bounds (both ends clipped) |
-| 15 | `void SetCurSegCutBeg(uint4 s)` | Set segment **s** and clip it to stripe's left bound |
-| 16 | `void SetCurSegCutEnd(uint4 s)` | Set segment **s** and clip it to stripe's right bound |
-| 17 | `void SetCurSegAndPoint(uint4 s)` | Set segment **s** and its begin point as current |
-| 18 | `void SortAt(uint4 pt, uint4 n, int4* L)` | Sort array **L** (of **n** segments) using **pt** (endpoint number) as comparison vertical line |
-| 19 | `uint4 GetSegmNumb()` | Return total number of segments |
-| 20 | `IntersectionRegistrator* GetRegistrator()` | Return pointer to registrator object |
-| 21 | `void SetRegistrator(IntersectionRegistrator* r)` | Set registrator object |
-| 22 | `uint4 get_sentinel(bool is_top)` | Get sentinel value for top or bottom sentinel (if supported) |
-
-### Static and Compile-Time Information
-
-The segment collection must also provide:
-```
-  static constexpr _Coll_flag_state get_coll_flag(_Coll_flags flag) {
-    return _Coll_flag_state::state_unimplemented;
-  }
-
-```
-`get_coll_flag` indicates support for optional features (e.g., sentinels, line segments). 
-You can check for these flags in algorithm implementations to enable optimizations. 
-But the core algorithm logic must not depend on them and you can return `state_unimplemented` 
-for all flags if unsure.
-
-## Provided Segment Collection Implementations
-
-The library provides complete implementations for common segment types in the following files:
-
-### `CLine1SegmentCollection<IntersectionRegistrator>`
-
-**Header**: `lines1_collection.h`
-
-Implements line segments using **vector representation**: `(origin, shift)` where the segment goes from `origin` to `origin + shift`.
-
-**Optimizations**:
-- Compile-time y-value caching when intersection points not needed
-- Y-coordinate comparison without computing actual intersections
-- Endpoint encoding: segment `i` has endpoints `2i` (begin) and `2i+1` (end)
-
-### `CLine2SegmentCollection<IntersectionRegistrator>`
-
-**Header**: `lines2_collection.h`
-
-Implements line segments using **coefficient representation**: `y = a*x + b, x1 ≤ x ≤ x2`.
-
-**Characteristics**:
-- Faster Y-at-X computation (single multiplication)
-- Fast GetX(pt) just take an element from an array
-- Simpler intersection testing (linear equation solving)
-- Endpoint encoding: segment `i` has endpoints `4i` (begin) and `4i+2` (end)
-
-### `CArcSegmentCollection<IntersectionRegistrator>`
-
-**Header**: `arcs_collection.h`
-
-Implements **circular arc segments** (portions of circles).
-
-**Characteristics**:
-- Non-line segments, allowing multiple intersections
-- Fast GetX(pt) just take an element from an array
-- Used with  `_Coll_flags::line_segments` `state_false` specialization
-- Endpoint encoding: segment `i` has endpoints `6i` (begin) and `6i+3` (end)
-
-### `CGraphSegmentCollection<IntersectionRegistrator>`
-
-**Header**: `graph_collection.h`
-
-Implements **polygon edge sequences** (graph cycles/polylines).
-
-**Characteristics**:
-- Segments are edges connecting consecutive vertices
-- Useful for testing on geometric graphs
-- Example of some degenerate cases (several segments have common endpoint) processing
-
-### `CIntegerSegmentCollection<IntersectionRegistrator>`
-**Header**: `int_lines_collection.h`
-
-Implements segments with **integer coordinates**.
-**Characteristics**:
-- Uses integer (i.e. exact) arithmetic  for all geometric computations
-- Does not calculate intersection points as it breaks integer arithmetic model 
-(only intersecing pairs are registered)
-- Processes **ALL the possible** degenerate cases correctly:
-	- Segments with coinciding endpoints
-	- Overlapping segments
-	- Vertical segments
-	- Segments touching at a single point
-	- endpoints with same x-coordinate
-	- zero-length segments (point-segments)
-
-## Algorithms and Their Method Requirements
-
-The new implementation provides the following algorithms, each using specific segment collection methods:
-
-### Simple Algorithms
-
-| Algorithm | Class | Methods Used | Note |
-|-----------|-------|--------------|------|
-| **Trivial** | `CTrivialIntFinder` | 7, 8, 22 | Tests all O(N²) segment pairs |
-| **Simple Plane Sweep** | `CSimpleSweepIntFinder` | 6, 7, 9, 22 | Maintains active segment set |
-
-### Balaban-Based Algorithms
-
-| Algorithm | Class | Methods Used | Complexity | Note |
-|-----------|-------|------------|-----------|------|
-| **Fast (Suboptimal)** | `CFastIntFinder` | 1-7, 10-18, 22, 23 | O(N log^2 N + K) | Divide-and-conquer with segment bubbling |
-| **Optimal** | `COptimalIntFinder` | 1-7, 10-18, 22, 23 | O(N log N + K) | With staircase inheritance |
-| **Memory-Saving** | `CMemSaveIntFinder` | 1-7, 10-18, 22, 23 | O(N log^2 N + K) | Minimized memory footprint |
-| **Parallel Fast** | `CFastIntFinder::find_intersections()` | 1-7, 10-18, 22, 23 | O(N log^2 N + K) per thread | Multi-threaded stripe processing |
-
-## Class Hierarchy
-```
-CommonImpl (base implementation with FindR, Split, Merge, InsDel) 
-		↓ 
-		CFastIntFinder (suboptimal divide-and-conquer) 
-				↓ 
-				COptimalIntFinder (optimal with staircase inheritance)
+```cpp
+template<class SegmentsColl>
+void find_intersections(SegmentsColl& segments);
 ```
 
-**CommonImpl** contains the core algorithm logic, which is inherited and specialized by the faster and optimal variants.
+This is the difference from the [Old implementation](Old-implementation), where the same
+questions went through function pointers and `void*` segments. Two consequences matter more than
+the speed:
 
-## Degenerate Case Handling
+- the compiler sees through the whole call chain and can specialize the inner loops;
+- **all geometry lives in one place**, so a collection can change what "below", "under" or
+  "intersects" mean without a line of algorithm code changing. That is what made
+  [degenerate-case handling](Degenerate-cases) possible in `degenerate_cases`.
 
-One of the **major advantages** of the new implementation is the possibility of handling of degenerate cases outside the main algorithm:
+## The `SegmentsColl` contract
 
-### How Degenerate Cases May Be Handled
+**[degenerate_cases]** the contract is written down in the code as C++20 concepts in
+`collection_base.h`, layered so that each algorithm requires only what it uses:
 
-**The key insight**: The algorithm implementation works **only with integer indices** (segment and endpoint numbers). 
-All geometric details are delegated to the segment collection interface.
-
-Click here to see more about [Degenerate Case Handling](Degenerate-cases). 
-
-## Code Pointers
-
-### Core Framework Files
-
-- **Base class**: `CommonImpl` in `new_int_finder.h`
-  - Contains: `FindR`, `Split`, `Merge`, `InsDel`, `SearchInStrip`
-  - Algorithm-independent core logic
-
-- **Fast variant**: `CFastIntFinder` in `fast_finder.h`
-  - Extends: `CommonImpl`
-  - Implements: `Split4LineSeg`, `Split4NonLineSeg`, `Merge`, `SearchInStrip`
-
-- **Optimal variant**: `COptimalIntFinder` in `optimal_finder.h`
-  - Extends: `CFastIntFinder`
-  - Adds: `Split` with staircase inheritance, `FindIntI` for internal intersections
-  - Implements: Optimal-specific recursion logic
-
-### Segment Collection Implementations
-
-- **Line segments (vector form)**: `CLine1SegmentCollection<T>` in `lines1_collection.h`
-- **Line segments (coefficient form)**: `CLine2SegmentCollection<T>` in `lines2_collection.h`
-- **Arc segments**: `CArcSegmentCollection<T>` in `arcs_collection.h`
-- **Graph segments**: `CGraphSegmentCollection<T>` in `graph_collection.h`
-
-### Integration Point
-
-**File**: `test_coll.cpp` / `test_coll.h`
-- Functions: `find_int<Counter>()`, `_find_int<Counter>()`
-- Purpose: Template instantiation and algorithm dispatch
-
-## Comparison with Old Implementation
-
-| Aspect | Old (Function-Pointer) | New (Template-Based) |
-|--------|------------------------|----------------------|
-| **Abstraction** | `void*` pointers with function pointers | Template duck-typing |
-| **Linkage** | Runtime (function pointers) | Compile-time (templates) |
-| **Optimization** | Limited (can't inline across boundaries) | Full (compiler optimizes entirely) |
-| **Degenerate cases** | Requires algorithm changes | Handle in segment collection only |
-| **Compilation** | Fast (minimal templates) | Slower (template instantiation) |
-| **Resulting code size** | Smaller (shared code) | Larger (specialized code) |
-| **Runtime performance** | Slower (indirection) | Faster (inlined, optimized) |
-| **Type safety** | Lost with `void*` | Full compile-time checking |
-
-## Using the New Implementation
-
-### Basic Usage
 ```
-// Create segment collection 
-CLine1SegmentCollection<SimpleCounter> coll(n_segments, segment_data, registrator);
-// Find intersections using fast algorithm 
-CFastIntFinder finder; 
-finder.prepare_ends(coll); 
-finder.find_intersections(coll);
-// Results are available via registrator object
+SegCollCore ──┬─ TrivialSegColl                      (CTrivialIntFinder)
+              ├─ SweepSegColl                        (CSimpleSweepIntFinder)
+              └─ BalabanSegCollBase ─┬─ FastSegColl ─── ParallelSegColl
+                                     └─ OptimalSegColl
 ```
 
-### With Different Algorithms
+Those concepts are the authoritative list; the table below is the readable version of it.
+
+**[master]** there are no concepts — the requirement is plain duck typing, and a missing method
+shows up as a template error deep inside the finder.
+
+### Endpoint and segment numbering
+
+Segments are numbered `0 … N−1`. Endpoints are numbered by the collection, which must provide
+
+```cpp
+static bool  is_last(uint4 pt);   // is this the right-hand endpoint?
+static uint4 get_segm(uint4 pt);  // which segment does it belong to?
 ```
-// Simple sweep 
-CSimpleSweepIntFinder simple; 
+
+The encoding is the collection's own business, and the four collections use different ones:
+
+| Collection | begin | end | `is_last` | `get_segm` |
+|---|---|---|---|---|
+| `CLine1SegmentCollection` | `2i` | `2i+1` | `pt & 1` | `pt >> 1` |
+| `CLine2SegmentCollection` | `4i` | `4i+2` | `pt & 2` | `pt >> 2` |
+| `CArcSegmentCollection` | `6i` | `6i+3` | `pt & 1` | `pt / 6` |
+| `CGraphSegmentCollection` | `2i` | `2i+1` | `pt & 1` | `pt >> 1` |
+
+The odd-looking strides exist so that `GetX(pt)` is a single array read: the endpoint number is
+also an offset into the packed segment array.
+
+**[degenerate_cases]** `CIntegerSegmentCollection` uses `2i` / `2i+1` and adds
+`first_point(s)`, `last_point(s)`, `other_point(pt)`.
+
+### Methods
+
+| # | Method | Purpose |
+|---|---|---|
+| 1 | `SetCurStripe(left, right)` | set both bounds of the current vertical stripe |
+| 2 | `SetCurStripeLeft(left)` | set the left bound only |
+| 3 | `SetCurStripeRight(right)` | set the right bound only |
+| 4 | `LBelow(s1, s2)` | is `s1` below `s2` on the **left** stripe boundary? |
+| 5 | `RBelow(s1, s2)` | is `s1` below `s2` on the **right** stripe boundary? |
+| 6 | `SetCurPoint(s)` | make the **begin point of segment `s`** the current point. **[degenerate_cases]** named `SetCurPointAtBeg` |
+| 7 | `UnderCurPoint(s)` | is segment `s` under the current point? |
+| 8 | `PrepareEndpointsSortedList(epoints)` | fill a caller-allocated array with all endpoint numbers sorted by `X` |
+| 9 | `SetCurSeg(s)` | make `s` the current segment, unclipped |
+| 10 | `SetCurSegCutBE(s)` | make `s` current, clipped to **both** stripe bounds |
+| 11 | `SetCurSegCutBeg(s)` | make `s` current, clipped to the left bound |
+| 12 | `SetCurSegCutEnd(s)` | make `s` current, clipped to the right bound |
+| 13 | `SetCurSegAndPoint(s)` | make `s` current and its begin point the current point |
+| 14 | `TrivCurSegIntWith(s)` | full intersection test against `s`, register — used by the trivial algorithm |
+| 15 | `SSCurSegIntWith(s)` | full intersection test against `s`, register — used by the simple sweep |
+| 16 | `FindCurSegIntUpWith(s)` | test against the stair `s` above, register; returns whether they intersect |
+| 17 | `FindCurSegIntDownWith(s)` | the same, downwards |
+| 18 | `FindCurSegIntUpWith(first, last)` | walk stairs upwards from `first`, registering, and return the first stair that does **not** intersect |
+| 19 | `FindCurSegIntDownWith(first, last)` | the same, downwards |
+| 20 | `IsIntersectsCurSegUp(s)` | test against `s` above **without** registering — optimal algorithm only |
+| 21 | `IsIntersectsCurSegDown(s)` | the same, downwards |
+| 22 | `SortAt(pt, n, L)` | sort `n` entries of `L` by their `Y` on the vertical line through endpoint `pt` |
+| 23 | `GetSegmNumb()` | number of segments |
+| 24 | `GetRegistrator()` / `SetRegistrator(r)` | access the [registrar](Intersection-registrars) |
+| 25 | `get_sentinel(is_top)` | index of the bottom or top [sentinel](Sentinels-and-guards) — **optional** |
+| 26 | `get_coll_flag(flag)` | compile-time collection properties, see below |
+
+The range overloads 18 and 19 exist so that the collection, not the algorithm, owns the loop over
+stairs. A collection that knows its own representation can do that loop far better than generic
+code — this is where the `chopped_Y` trick of
+[Intersecting pairs only](Intersecting-pairs-only-algorithm) lives.
+
+`get_sentinel` is genuinely optional: its presence is detected at compile time
+(`has_sentinels<SegmentsColl>`), and the algorithms generate different code depending on the
+answer. **[master]** only `CLine2SegmentCollection` actually provides it — in
+`CLine1SegmentCollection` it is commented out, and the arc and graph collections never had it.
+
+### Compile-time flags
+
+```cpp
+static constexpr _Coll_flag_state get_coll_flag(_Coll_flags flag);
+```
+
+`_Coll_flag_state` is `state_true`, `state_false` or `state_unimplemented`; `_Coll_flags` is
+`line_segments` or `needs_SetCurSegCutBE_at_start`.
+
+- `line_segments` — may the algorithms assume a segment crosses a staircase in one direction
+  only? `true` lets several loops stop after the first miss.
+- `needs_SetCurSegCutBE_at_start` — does the collection cache values in `SetCurSegCutBE` that the
+  algorithm must prime with an extra call? Collections that cache `Y` values must answer `true`.
+
+> An older interface exposed a plain `static constexpr bool is_line_segments`. It is gone from
+> both branches — the declarations are still in the sources, commented out, directly above each
+> `get_coll_flag`.
+
+## The collections
+
+### `CLine1SegmentCollection` — `lines1_collection.h`
+
+Line segments as `origin + t·shift`, `0 ≤ t ≤ 1`. Selected with `-sL`.
+Caches `Y` at the right stripe bound in `chopped_Y` when the registrar does not ask for
+intersection points, and answers intersection queries by comparing those cached values.
+`needs_SetCurSegCutBE_at_start` is `true` because of that cache.
+
+### `CLine2SegmentCollection` — `lines2_collection.h`
+
+Line segments as `y = a·x + b`, `x1 ≤ x ≤ x2`. Selected with `-sl`.
+`Y` at `X` is one multiply-add, and `GetX(pt)` is a plain array read. **[master]** this is the
+only collection with working sentinels.
+
+### `CArcSegmentCollection` — `arcs_collection.h`
+
+Circular arcs: the upper or lower part of a circle cut by a vertical strip. Selected with `-sa`.
+Reports `line_segments = state_false`, which turns off every early-exit that assumes
+monotonicity — a pair of arcs can intersect twice.
+
+### `CGraphSegmentCollection` — `graph_collection.h`
+
+Edges of a cycle through `N` vertices. Selected with `-sg`, and only together with `-dr`.
+Consecutive edges share a vertex, so this collection is a small, contained example of a
+degenerate configuration being handled inside the collection.
+
+### `CIntegerSegmentCollection` — `int_lines_coll.h` **[degenerate_cases]**
+
+Integer coordinates and exact predicates. Selected with `-si`. Always provides sentinels.
+
+It reports `line_segments = state_true`, keeping the monotonicity optimizations on even on
+degenerate input. What makes that possible is the design rule the whole branch is built around —
+[*what happens at the boundary stays at the boundary*](Degenerate-cases#core-design-principle-what-happens-at-the-boundary-stays-at-the-boundary):
+every degeneracy is dealt with inside the `InsDel` call for its vertical line, so `Split` and
+`Merge` see only the non-degenerate interior of a stripe and can run at full speed.
+
+## Which algorithm needs what
+
+| Algorithm | Class | Needs | Branch |
+|---|---|---|---|
+| [Trivial](Trivial-algorithm) | `CTrivialIntFinder` | 9, 14, 23 | both |
+| [Simple sweep](Simple-plane-sweep) | `CSimpleSweepIntFinder` | 8, 9, 15, 23 | both |
+| [Fast](Suboptimal-algorithm) | `CFastIntFinder` | 1–19, 22–26 | both |
+| [Optimal](Optimal-algorithm) | `COptimalIntFinder` | 1–26 — everything Fast needs plus 20 and 21 | both |
+| [Memory-saving](Suboptimal-with-smaller-memory-usage) | `CMemSaveIntFinder` | 1–19, 22–26 | `master` |
+| [Parallel](Suboptimal-parallel) | `CFastIntFinder`, threaded overload | as Fast, plus a clone constructor and `combine_reg_data` | both |
+
+The optimal algorithm is the one that needs 20 and 21: an *inherited* stair must be tested
+without registering, because the intersection it would report was already reported by the
+ancestor staircase that owns that stair.
+
+## Class hierarchy
+
+**[master]**
+
+```
+CommonImpl                      new_int_finder.h
+ │   prepare_ends, FindR, FindRNoChecks, MultipleCutting, SISFindR,
+ │   FindInt, FindIntI, GetDivPow, SearchInStripLineSeg/NonLineSeg, CSentinel
+ ├── CFastIntFinder             fast_finder.h
+ │     Split / Split4LineSeg / Split4NonLineSeg, Merge, InsDel, SearchInStrip
+ │    └── COptimalIntFinder     optimal_finder.h
+ │          its own FindR, Split, Merge, InsDel, FindInt, FindIntI
+ └── CMemSaveIntFinder          mem_save_finder.h
+       Split, Merge, InsDel, SearchInStrip over a single alternating-fill L
+```
+
+Note that `Split`, `Merge` and `InsDel` are **not** in `CommonImpl`: they differ per variant, and
+that is exactly what the variants are. `CommonImpl` owns the stripe-cutting control flow and the
+pieces that all variants share.
+
+`CTrivialIntFinder` and `CSimpleSweepIntFinder` are standalone — they inherit nothing.
+
+**[degenerate_cases]**
+
+```
+CFastIntFinder                  fast_finder.h    (no base class; CommonImpl is gone)
+ └── COptimalIntFinder          optimal_finder.h
+```
+
+`prepare_ends`, `FindR`, `FindRNoChecks`, `MultipleCutting`, `SISFindR`, `FindInt` and `FindIntI`
+all moved into `CFastIntFinder`, and they are ordinary member functions rather than the static
+templates taking an `IntersectionFinder&` that `master` uses.
+
+## Who owns the endpoint arrays
+
+This is the change most likely to trip you up when moving between branches.
+
+**[master]** the finder owns them. `CommonImpl::prepare_ends(segments)` builds `ENDS`, `SegL`,
+`SegR`, computes the maximum and average number of segments on a vertical line, and sets
+`LR_len = max_segm_on_vline + 3` (the `+3` leaves room for sentinels and guards).
+
+**[degenerate_cases]** the **collection** owns them. `CollectionBase::Prepare()` builds `ENDS`,
+`seg_L_rank`, `seg_R_rank` and returns
+
+```cpp
+struct PrepareResult { uint4 nEvents; uint4 max_segm_on_vline; double avr_segm_on_vline; };
+```
+
+and stripe bounds are passed as **ranks** into that array rather than as endpoint numbers. For
+`CIntegerSegmentCollection` the two differ: several endpoints may share one rank, which is what
+[multi-events](Degenerate-cases) are.
+
+## Using it
+
+```cpp
+// pick a registrar and a collection
+SimpleCounter reg;
+CLine1SegmentCollection<SimpleCounter> coll(n, segment_array, &reg);
+
+// the trivial and simple-sweep finders need no preparation
+CSimpleSweepIntFinder simple;
 simple.find_intersections(coll);
-// Optimal algorithm 
-COptimalIntFinder optimal; 
-optimal.prepare_ends(coll); 
-optimal.find_intersections(coll);
-// Parallel version 
-CFastIntFinder parallel; 
-parallel.prepare_ends(coll); 
-parallel.find_intersections(coll, n_threads, registrators);
 
+// everything Balaban-based does
+CFastIntFinder fast;
+fast.prepare_ends(coll);
+fast.find_intersections(coll);
+
+auto n_int = reg.get_stat();
 ```
 
-## Related Documentation
+`prepare_ends` is a separate call on purpose — see [Usage](Usage).
 
-- [Old Implementation](Old-implementation) — function-pointer based alternative
-- [Suboptimal Algorithm](Suboptimal-algorithm) — core Balaban algorithm
-- [Optimal Algorithm](Optimal-algorithm) — optimal with staircase inheritance
-- [Simple Plane Sweep](Simple-plane-sweep) — classical sweep-line approach
-- [Trivial Algorithm](Trivial-algorithm) — baseline O(N²) approach
-- [Intersection Registrars](Intersection-registrars) — registration system architecture and available registrar types
+## See also
+
+- [Usage](Usage)
+- [Old implementation](Old-implementation) — what this replaced, `master` only
+- [Degenerate cases](Degenerate-cases) — what this design made possible
+- [Intersection registrars](Intersection-registrars)
+- [Suboptimal algorithm](Suboptimal-algorithm) · [Optimal algorithm](Optimal-algorithm)

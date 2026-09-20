@@ -1,21 +1,84 @@
-Suboptimal parallel algorithm cuts the initial vertical stripe into `n_threads` sub‑stripes and creates one worker thread per sub‑stripe to find intersections independently.
+# Suboptimal algorithm, parallel version
 
-Execution outline
-1. Each worker thread clones the data structures it needs for write access. Cloning ensures that threads write into their private buffers (registrators, local arrays, etc.), so no synchronization is required during the main work phase.
-2. After all threads finish, private results are combined into the global registrator/state.
-3. Before running the suboptimal algorithm in each sub‑stripe, every thread calculates the set of segments crossing the left boundary of its sub‑stripe and sorts that set by the Y coordinate of the crossing. That sorted set is used as the initial `L` (local active list) for the suboptimal procedure applied to the sub‑stripe.
+> **Branch:** both branches · differences flagged inline  
+> **Level:** overview · [branch differences](Branches)
 
-Implementation pointers
-- New implementation (template SHF): see `CFastIntFinder::find_intersections` overload that accepts `n_threads` and `regs[]` in `fast_finder.h`. The thread worker clones the `SegmentsColl` object via the collection's copy constructor that accepts an additional registrator.
-- Old (function‑pointer) implementation: see `CIntersectionFinder<...>::fast_parallel` in `intersection_finder.cpp` / `intersection_finder.h`. It clones the intersection finder, runs `FindR` on sub‑ranges and then unites per‑thread registrators.
-- [Registrator](Intersection-registrars) combining:
-  - New implementation: `Coll.GetRegistrator()->combine_reg_data(n_threads, additional_reg_obj)` is called after threads finish to aggregate per‑thread results (see `test_coll.cpp`).
-  - Old implementation: the per‑thread `reg_objects` buffer is summed into the main counter in `find_intersections` (see `test_coll.cpp`).
+Selected with `-a16`. The initial vertical stripe is cut into `n_threads` sub-stripes along the
+sorted endpoint sequence, and one worker thread runs the ordinary
+[suboptimal algorithm](Suboptimal-algorithm) in each of them.
 
-Notes and tradeoffs
-- Cloning reduces synchronization overhead at the cost of extra memory use (one writeable registrator and some local buffers per thread).
-- The parallel strategy partitions the event (endpoint) sequence into contiguous X ranges. Threads work on disjoint X ranges, so intersections that cross sub‑stripe boundaries still get discovered because each thread initializes its `L` with segments that cross the sub‑stripe left boundary.
-- For best performance choose `n_threads` according to hardware topology and cache affinity; the implementation uses a simple static partitioning of the event sequence (no dynamic load balancing).
+There is **no parallel version of the [optimal algorithm](Optimal-algorithm)** —
+`COptimalIntFinder` has no threaded overload.
 
-Relation to Balaban's algorithm
-- The parallelization preserves Balaban's suboptimal procedure (`FindR` / `Split` / `Merge`) inside each sub‑stripe; it only parallelizes across independent X ranges. See Ivan J. Balaban, "An optimal algorithm for finding segments intersections" (Proc. 11th ACM Symposium on Computational Geometry, 1995) for the underlying sequential algorithm.
+## How it works
+
+1. The endpoint sequence `0 … 2N−1` is cut into `n_threads` contiguous ranges. Threads therefore
+   work on disjoint `X` ranges.
+2. Each thread gets its own copy of everything it writes to: its own registrar and its own `L`,
+   `Q` and `R` arrays. The read-only data — the segment array, `ENDS`, `SegL`, `SegR` — is
+   shared. No locking is needed anywhere in the main phase.
+3. Before it starts, each thread builds the initial `L` for its own sub-stripe: `CalcLAt` collects
+   every segment with `SegL[i] ≤ from < SegR[i]`, and `SortAt` sorts them by `Y` on that vertical
+   line. This is why intersections that straddle a sub-stripe boundary are not lost — a segment
+   that crosses into the range is in that range's `L` from the first step.
+4. When all threads have joined, the private registrars are merged into the main one.
+
+Step 3 is also the cost: every thread scans all `N` segments and sorts up to VC(S) of them, so
+the setup is `O(n_threads · (N + VC log VC))`.
+
+## Thread count
+
+**[master]** fixed at **6** — `constexpr int4 n_threads = 6` in `test_coll.cpp`. Changing it means
+recompiling.
+
+**[degenerate_cases]** **8** by default (`n_threads_default`), settable with `-T`.
+
+Partitioning is static, by equal counts of endpoints. There is no load balancing, so a
+distribution whose intersections are concentrated in one part of the plane will leave threads
+idle.
+
+## Signatures
+
+**[master]**
+
+```cpp
+template<template<class> class SegmentsColl, class CIntRegistrator>
+void CFastIntFinder::find_intersections(SegmentsColl<CIntRegistrator>& segments,
+                                        uint4 n_threads,
+                                        CIntRegistrator* regs[]);
+```
+
+The caller allocates `n_threads - 1` extra registrars, spaced apart so that two threads do not
+share a cache line, and calls `combine_reg_data` afterwards. Each worker clones the collection
+through its `(collection&, registrator*)` constructor and the finder through its private
+`CFastIntFinder(this_T* master)` constructor; `unclone()` detaches the shared arrays before a
+clone is destroyed, so they are not freed several times.
+
+**[degenerate_cases]**
+
+```cpp
+template<ParallelSegColl SegmentsColl>
+void CFastIntFinder::find_intersections(uint4 n_threads, SegmentsColl& segments);
+```
+
+No registrar array: `CRegistratorFactory` inside the collection creates the clones
+(`InitClone`), hands each thread its own (`GetRegistrator(thread_index)`) and merges them
+(`CombineRegData()`). The padding that keeps them off each other's cache lines is computed from
+`std::hardware_constructive_interference_size` rather than hard-coded. The clone constructor is
+`C(C&, uint4 thread_index)`, and `prepare_ends(segments, /*is_parallel=*/true)` must be told that
+a parallel run is coming.
+
+**[master] Old implementation** — `CIntersectionFinder<...>::fast_parallel(n, Scoll, n_threads, add_reg[])`
+in `intersection_finder.cpp`.
+
+## See also
+
+- [Suboptimal algorithm](Suboptimal-algorithm) — what each thread runs
+- [Intersection registrars](Intersection-registrars) — cloning and merging
+- [Command line](Command-line) — `-a16`, and `-T` in `degenerate_cases`
+- [Usage](Usage)
+
+## Reference
+
+Balaban, I. J. (1995). *An optimal algorithm for finding segments intersections.*
+Proc. 11th ACM Symposium on Computational Geometry, 211–219.

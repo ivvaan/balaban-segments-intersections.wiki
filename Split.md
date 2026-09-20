@@ -1,8 +1,14 @@
-# Split Function Documentation
+# Split
+
+> **Branch:** both branches · differences flagged inline  
+> **Level:** internals · [branch differences](Branches)
 
 The `Split` function detects the majority of intersections and consumes the largest portion of CPU time. For this reason, in the new implementation for the fast Balaban algorithm, it has been heavily optimized—especially for the case of straight-line segments. This may make the code difficult to perceive and somewhat convoluted.
 
-We will begin the analysis with the variant described in the article. The `Split` function in the memory-saving algorithm (see `mem_save_finder.h`, [Suboptimal Algorithm with Smaller Memory Usage](Suboptimal-with-smaller-memory-usage) ) and the `Split` function (in `intersection_finder.cpp` [Old implementation](Old-implementation)) are close to this description.
+We begin with the variant described in the paper. **[master]** The `Split` of the memory-saving
+variant (`mem_save_finder.h`, see [Suboptimal algorithm with smaller memory usage](Suboptimal-with-smaller-memory-usage))
+and the `Split` of the [Old implementation](Old-implementation) (`intersection_finder.cpp`) stay close to it;
+the heavily optimized version is `CFastIntFinder::Split4LineSeg`.
 
 ## Prerequisites
 
@@ -121,51 +127,45 @@ Some segments identified in the "down" loop as needing "up" processing might act
 *   **Guard vs. Sentinel:** A Sentinel is a pseudo-segment from `SegmentsColl`. A **Guard** is simply the index of the top step of Staircase $D$ and is not tied to `SegmentsColl`.
 *   We place the Guard at the end of the _position array_. This guarantees loop interruption, allowing us to check only the first condition (segment position relative to the top step).
 
-# Split
+## Where the code is
 
-## Purpose and Importance
+**[master]**
 
-The `Split()` procedure is the **core engine** of the Balaban intersection-finding algorithm. It:
-- **Detects the majority of segment intersections**
-- **Consumes the most CPU time** 
-- Determines whether to subdivide the current vertical stripe
+| Class | Method | File | Notes |
+|---|---|---|---|
+| `CFastIntFinder` | `Split()` | `fast_finder.h` | dispatches on `get_coll_flag(_Coll_flags::line_segments)` |
+| `CFastIntFinder` | `Split4LineSeg()` | `fast_finder.h` | line segments; leading-short-segment fast path, no second-loop `K` update |
+| `CFastIntFinder` | `Split4NonLineSeg()` | `fast_finder.h` | arcs and other curves; every segment of `L'` needs the second loop |
+| `CMemSaveIntFinder` | `Split()` | `mem_save_finder.h` | no `R` array; marks "nothing to do" with `INT_MAX` (line segments only) |
+| `COptimalIntFinder` | `Split()` | `optimal_finder.h` | staircase inheritance, see [Optimal algorithm](Optimal-algorithm) |
+| `CommonImpl` | `FindInt()` | `new_int_finder.h` | down-then-up search around one location in a staircase |
+| `CIntersectionFinder` | `Split()`, `msSplit()`, `optSplit()`, `no_ipSplit()` | `intersection_finder.cpp` | [Old implementation](Old-implementation) |
 
-Due to its critical performance role, the implementation in the modern version 
-(especially for line segments) is **highly optimized**, which makes the code complex 
-and sometimes difficult to understand.
+**[degenerate_cases]**
 
-We'll start with the algorithm as described in the original research paper, then explain 
-the optimizations used in the current implementation.
+| Class | Method | File | Notes |
+|---|---|---|---|
+| `CFastIntFinder` | `Split()`, `Split4LineSeg()`, `Split4NonLineSeg()`, `FindInt()` | `fast_finder.h` | `CommonImpl` no longer exists; `FindInt` moved here |
+| `COptimalIntFinder` | `Split()` | `optimal_finder.h` | |
 
-
-## Code Structure Reference
-
-### Classes and Methods
-
-| Class | Method | Line Segments | Non-Line | Purpose |
-|-------|--------|---------------|----------|---------|
-| **CFastIntFinder** | `Split()` | Dispatches to correct variant |
-| | `Split4LineSeg()` | ✓ | | Optimized for lines |
-| | `Split4NonLineSeg()` | | ✓ | Optimized for curves/arcs |
-| **CMemSaveIntFinder** | `Split()` | Both | | Memory-efficient alternating "Head-Tail" approach |
-| **CommonImpl** | `FindInt()` | Both || Find intersections in staircase |
+There is no memory-saving variant and no Old implementation in `degenerate_cases`.
 
 ## Summary
 
-**Split()** is where the Balaban algorithm achieves its performance advantage:
+`Split` is where the Balaban algorithm earns its advantage:
 
-1. **Clever data layout**: Uses Q's tail for position storage (memory efficiency)
-2. **Two-phase structure**: Separates downward and upward intersection searching
-3. **Micro-optimizations**: Sentinels, guards, short-segment fast paths
-4. **Adaptive decisions**: K-based heuristic for stripe subdivision
+- **Two-phase structure** — one pass down the staircase while building it, one pass up once it is complete.
+- **Data layout** — the positions needed by the second pass are kept in the unused tail of `Q`, so no extra array is allocated.
+- **Micro-optimizations** — [sentinels and guards](Sentinels-and-guards), a fast path for short
+  segments at the start of `L`, and separate variants for line and non-line segments.
+- **An adaptive decision** — the intersection estimate `K` decides whether the stripe is worth cutting.
 
-The complexity arises from these optimizations, but they provide measurable speedups especially for dense intersection distributions.
+These are also why the code is hard to read; the sections above exist to map the code back onto the idea.
 
----
+## See also
 
-## Related Reading
-
-- [SearchInStrip](Search-in-strip.md) — Terminal procedure at leaf recursion levels
-- [Suboptimal Algorithm](Suboptimal-algorithm.md) — Higher-level algorithm structure
-- [Optimal Algorithm](Optimal-algorithm.md) — Improved theoretical variant with staircase inheritance
-- [Sentinels and Guards](Sentinels-and-guards.md) — Detailed performance technique
+- [Suboptimal algorithm](Suboptimal-algorithm) — the procedure that calls `Split`
+- [SearchInStrip](Search-in-strip) — what happens when the stripe is no longer cut
+- [Cut-dispatching functions](Cut-dispatching-functions) — how `dont_cut_stripe` is acted upon
+- [Sentinels and guards](Sentinels-and-guards)
+- [Optimal algorithm](Optimal-algorithm) — `Split` with staircase inheritance

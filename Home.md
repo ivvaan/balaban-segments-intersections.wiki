@@ -1,68 +1,102 @@
-# Welcome to the balaban-segments-intersections wiki!
+# balaban-segments-intersections
 
-This project contains implementations of several segment‑intersection algorithms. The main focus is on the suboptimal and optimal algorithms from Ivan J. Balaban: "An optimal algorithm for finding segments intersections", Proceedings of the 11th Annual Symposium on Computational Geometry, p.211–219, June 05–07, 1995, Vancouver, British Columbia, Canada.
+Implementations of several segment-intersection algorithms, built around the suboptimal and
+optimal algorithms of
 
-There are two implementations: [Old](Old-implementation) and [New](New-implementation). They differ in the way segments are handled — i.e., they use different segment‑handling functions (SHF).
+> Ivan J. Balaban, *An optimal algorithm for finding segments intersections*,
+> Proc. 11th Annual Symposium on Computational Geometry, pp. 211–219,
+> June 5–7 1995, Vancouver, British Columbia, Canada.
+> [ACM Digital Library](https://dl.acm.org/doi/pdf/10.1145/220279.220302)
 
-The project implements the following algorithms:
-1. [Trivial](Trivial-algorithm) — Old and New implementations
-2. [Simple plane sweep](Simple-plane-sweep) — Old and New implementations
-3. [Balaban suboptimal](Suboptimal-algorithm) — Old and New implementations (CHECK OUT THIS FIRST!)
-4. [Balaban optimal](Optimal-algorithm) — Old and New implementations  
-5. [Balaban suboptimal parallel](Suboptimal-parallel) — Old and New implementations
-6. [Bentley & Ottmann sweep line](Bentley-&-Ottmann) — Old implementation only (no corresponding SHF in the New implementation)
-7. [Special faster version of Balaban suboptimal for line segments (intersecting pairs only)](Intersecting-pairs-only-algorithm)
-8. [Balaban suboptimal with smaller memory usage](Suboptimal-with-smaller-memory-usage) — Old and New implementations
-9. [Rectangles](Rectangles-algorithm) — bounding-rectangles-based intersection algorithm
+The aim of the project is to show how these algorithms behave **in practice**, so most of the
+repository is a benchmark harness: several segment representations, several synthetic
+distributions, several ways of collecting the results, and a set of competing algorithms to
+measure against.
 
-Notes on segments and linearity
-- The algorithms operate more efficiently with straight line segments than with non‑linear segments (arcs). A mixed set containing any non‑linear segment must be treated as a non‑linear set (i.e., `SegmentsColl::is_line_segments == false`).
-- Supported segment types:
-  1. Line segments represented by endpoints
-  2. Line segments represented by coefficients `y = a*x + b` with X interval `[x1, x2]`
-  3. Arc segments (circular arcs)
-  4. Graph (cycle) — edges of a cycle (graph) distribution
+**The repository has two branches that differ substantially — start at [Branches](Branches)
+if you are not sure which one you are reading.** Every page below says which branch it describes.
 
-Distributions for testing
-- [Random](Random-distribution)
-- [Long](Long-distribution)
-- [Short](Short-distribution)
-- [Mixed](Mixed-distribution)
-- [Param](Param-distribution)
-- [Circle](Circle-distribution)
+---
 
-Distribution notes
-- All distributions apply to line segments. For arc segments only Random, Short and Param distributions are applicable.
-- Graph (cycle) distribution is supported only in the New implementation.
+## Start here
 
-[Registration (result collection) options](Intersection-registrars)
-1. Simple total intersection counting
-2. Per‑segment intersection counting
-3. Storing intersecting pairs and intersection points (vector storage) — be careful with memory, K can be O(N²)
+- [Suboptimal algorithm](Suboptimal-algorithm) — the core of the project. **Read this first.**
+- [Usage](Usage) — how to call the library from your own code.
+- [Command line](Command-line) — how to run the benchmark program.
+- [Branches](Branches) — what differs between `master` and `degenerate_cases`.
 
-When using per‑segment registration you can obtain either:
-- the total number of intersections, or
-- the maximum number of intersections found for any single segment  
-(Internally the program also keeps the full per‑segment counts when this registrator is selected.)
+## Algorithms
 
-Implementation and API pointers
-- Test harness and collection creation: `test_coll.cpp` (`create_test_collection`, `delete_test_collection`, `find_intersections` glue)
-- Old implementation (function pointers SHF): `intersection_finder.h` / `intersection_finder.cpp` and `test_coll.cpp` (class `SegmentFunctions<T>` adapters)
-- New implementation (template SHF / SegmentCollection interface): `new_int_finder.h`, collection classes `lines1_collection.h`, `lines2_collection.h`, `arcs_collection.h`, `graph_collection.h`
-- Algorithms (new implementation): `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`, `rectangles_isect.h`
-- Low-level helpers and contracts:
-  - [SetCurSeg-functions](SetCurSeg-functions) — how `SetCurSeg*` variants must clip and prepare segments for intersection routines
-  - [Sentinels and guards](Sentinels-and-guards) — sentinel/guard optimization contract and examples
-  - [Cut dispatching functions](Cut-dispatching-functions) — strip splitting control flow and dispatch logic
-  - [Intersection registrars](Intersection-registrars) — registration system architecture, `reg_type` dispatch, and available registrar implementations
-- Visualization / SVG output: `test_coll.cpp` (`write_SVG`) and `seg_int.cpp` (HTML template & SVG insertion)
+Pages in this group are written for a reader who knows computational geometry but has not
+necessarily read the paper.
 
-Reference
-- Ivan J. Balaban, "An optimal algorithm for finding segments intersections", Proc. 11th ACM Symposium on Computational Geometry, 1995. Available from ACM Digital Library.
+| Algorithm | `-a` | Branch |
+|---|---|---|
+| [Trivial](Trivial-algorithm) | 1 | both |
+| [Simple plane sweep](Simple-plane-sweep) | 2 | both |
+| [Balaban suboptimal ("fast")](Suboptimal-algorithm) | 4 | both |
+| [Balaban optimal](Optimal-algorithm) | 8 | both |
+| [Suboptimal, parallel](Suboptimal-parallel) | 16 | both |
+| [Bentley & Ottmann](Bentley-Ottmann) | 32 | `master` only |
+| [Bounding-rectangle intersection](Rectangles-algorithm) | 32 | `degenerate_cases` only |
+| [Intersecting pairs only](Intersecting-pairs-only-algorithm) | 64 | `master` only |
+| [Suboptimal, smaller memory](Suboptimal-with-smaller-memory-usage) | 128 | `master` only |
 
+## Implementations
 
+How segments are handed to the algorithms.
 
+- [Old implementation](Old-implementation) — function pointers, `void*` segments. `master` only.
+- [New implementation](New-implementation) — templates and duck typing. Both branches.
+- [Degenerate cases](Degenerate-cases) — integer geometry, overlap remapping, multi-events. `degenerate_cases` only.
+- [Intersection registrars](Intersection-registrars) — how found intersections are reported.
+- [Exact integer arithmetic](Exact-integer-arithmetic) — the 128-bit comparison the integer collection rests on. `degenerate_cases` only.
 
+## Internals
 
+Pages in this group assume you have the source open. They document individual procedures and
+the contracts between them.
 
+- [Split](Split) — the procedure that finds most of the intersections and burns most of the CPU.
+- [SearchInStrip](Search-in-strip) — the terminal procedure at the bottom of the recursion.
+- [Suboptimal algorithm](Suboptimal-algorithm#bubbling-up) also covers `InsDel` and the "bubbling up" of internal segments.
+- [Cut-dispatching functions](Cut-dispatching-functions) — how the stripe subdivision strategy is chosen.
+- [SetCurSeg functions](SetCurSeg-functions) — the clipping contract between stripe setup and intersection search.
+- [Sentinels and guards](Sentinels-and-guards) — removing a bound check from the innermost loops.
 
+## Test data
+
+All distributions are generated inside an axis-parallel rectangle; the pages use the unit
+square `[0,1]×[0,1]` without loss of generality.
+
+| Distribution | `-d` | Parameter |
+|---|---|---|
+| [Random](Random-distribution) | `r` | none |
+| [Long](Long-distribution) | `l` | `-p` |
+| [Short](Short-distribution) | `s` | `-p` |
+| [Mixed](Mixed-distribution) | `m` | `-p` |
+| [Param](Param-distribution) | `p` | `-p` |
+| [Circle](Circle-distribution) | `c` | none |
+
+## Benchmarks
+
+- [Fantastic speed for the Random distribution](Fantastic-speed-for-Random-distribution) — why
+  the fast algorithm beats a bound that looks like a hard ceiling.
+
+---
+
+## Segment types
+
+| `-s` | Class | Representation | Branch |
+|---|---|---|---|
+| `L` | `CLine1SegmentCollection` | `origin + shift` (two vectors) | both |
+| `l` | `CLine2SegmentCollection` | `y = a·x + b`, `x1 ≤ x ≤ x2` | both |
+| `a` | `CArcSegmentCollection` | circular arcs | both |
+| `g` | `CGraphSegmentCollection` | edges of a cycle | both |
+| `i` | `CIntegerSegmentCollection` | integer coordinates, exact predicates | `degenerate_cases` only |
+
+Straight line segments admit optimizations that curved segments do not: a line segment can
+cross a staircase in one direction only, which lets several inner loops stop early. A set
+containing even one non-linear segment must therefore be treated as non-linear — the collection
+reports this through
+`get_coll_flag(_Coll_flags::line_segments)`.

@@ -1,7 +1,23 @@
-
 # Strip Splitting Dispatch Functions
 
-## [New implementation](New-implementation)
+> **Branch:** both branches · differences flagged inline  
+> **Level:** internals · [branch differences](Branches)
+
+**[master]** these four functions are static members of `CommonImpl` (`new_int_finder.h`) and take
+the finder as their first argument. **[degenerate_cases]** they are ordinary member functions of
+`CFastIntFinder` (`fast_finder.h`); `CommonImpl` no longer exists. The logic below is the same in
+both. The [optimal algorithm](Optimal-algorithm) does not use any of them — it has its own
+`FindR`, described at the end of this page.
+
+Two vertical-cardinality numbers are measured while the endpoints are sorted, and it matters
+which is which:
+
+- **VC(S)** — the *maximum* number of segments crossing any vertical line. It sizes the arrays.
+- **avgVC(S)** — the *average* over all `2N` endpoint positions (`avr_segm_on_vline` in the code).
+  **Every decision on this page uses avgVC, not VC.**
+
+## Four functions
+
 There are four functions that control strip splitting:
 *   `FindR`
 *   `FindRNoChecks`
@@ -14,8 +30,8 @@ They call each other recursively, with the exception of `SISFindR`, where the re
 graph TD
     Start((Start)) --> FindIntersections
     
-    FindIntersections -- VC < 35 --> SISFindR
-    FindIntersections -- VC >= 35 --> MultipleCutting
+    FindIntersections -- avgVC < 35 --> SISFindR
+    FindIntersections -- avgVC >= 35 --> MultipleCutting
     
     MultipleCutting -- width < 96 --> SISFindR
     MultipleCutting -- width > 96 --> FindRNoChecks
@@ -73,25 +89,41 @@ of scattered "short" segments, the strip may be cut into significantly more than
 (the `divide_pow` value is calculated by `GetDivPow`). The idea is to divide the entire set of segments 
 into strips with a width roughly equal to **VC** (Vertical Cardinality — the maximum number of segments 
 intersecting any vertical line). This accelerates the algorithm for [Short](Short-distribution) type 
-distributions (see [Suboptimal algorithm](Suboptimal-algorithm)).
+distributions (see [Suboptimal algorithm](Suboptimal-algorithm)). `GetDivPow` also works from
+avgVC: it returns 2 for fewer than 64 endpoints, and otherwise the number of halvings needed to
+bring `2·l / max(avgVC, 8)` down to zero, never less than 4.
 
 The last function to analyze is `SISFindR`. In certain situations where the VC value is small, this 
 function processes the entire input set of segments $S$, and the operation completes. Let us consider 
 how it works in this case. Let $|S|=N$. We partition the plane with $2N$ vertical lines into $2N-1$ 
-strips of width 1 and apply the [SearchInStrip](Search-In-Strip) procedure to each. This procedure 
+strips of width 1 and apply the [SearchInStrip](Search-in-strip) procedure to each. This procedure 
 finds all $k$ intersections in each strip in $O(|L|+k)=O(VC+k)$ time, thus solving the intersection 
 problem in $O(N \cdot VC+K)$, where $K$ is the total number of intersections. In comparison, 
 Balaban's algorithm finds the same intersections in $O(N \cdot (\ln N+\ln^2 VC)+K)$. Therefore, for 
-small VC, calling `SISFindR` may be preferable. Indeed, it was found that 
-for $VC<35$, `SISFindR` runs faster. In the general case, `SISFindR` works exactly the same way: 
+small VC, calling `SISFindR` may be preferable. Experimentally the break-even point sits at an
+**average** vertical cardinality of about 35 — the test in the code is literally
+`if (avr_segm_on_vline < 35)`, so a set with a few very crowded vertical lines but a low average
+still takes this path. In the general case, `SISFindR` works exactly the same way: 
 it splits the remaining strip into sub-strips of width 1, applying `SearchInStrip` to each and 
 processing segment start/end events between strips (adding or removing segments from the set $L$).
 
-## [Old implementation](Old-implementation) and [Optimal algorithm](Optimal-algorithm)
+## The other `FindR`: [Optimal algorithm](Optimal-algorithm), and the [Old implementation](Old-implementation)
 
-This implementation is less optimized and significantly closer to the method described in the original paper.
-Strip division is managed by a single function, `FindR`. It either does not divide the strip or divides it 
-into 2 or 4 parts. The condition for not dividing the strip is the same as described above. The decision whether 
-to divide into 2 or 4 parts is made based on quickly calculated heuristic criteria, including the number of 
-recursive calls.
+Both are closer to the paper and use a single function, `FindR`, which either leaves the strip
+alone or divides it into 2 or 4 parts — there is no `MultipleCutting`, no `SISFindR` and no
+16-way split. The condition for leaving the strip alone is the `dont_cut_stripe` flag described
+above; the choice between 2 and 4 parts is a cheap heuristic on the number of consecutive
+recursive calls (`call_numb > 1` cuts in two, otherwise in four), because a strip that has
+already been re-split several times holds a large `L`.
+
+Unlike the fast variant, this `FindR` **caps** the number of consecutive repetitions with
+`max_call`, and tightens the cap as it descends. See
+[Optimal algorithm](Optimal-algorithm#recursion-depth-control).
+
+## See also
+
+- [Suboptimal algorithm](Suboptimal-algorithm) — the algorithm these functions drive
+- [Split](Split) — what sets `dont_cut_stripe`
+- [SearchInStrip](Search-in-strip) — where `SISFindR` ends up
+- [Short distribution](Short-distribution) — the case `MultipleCutting` was added for
 

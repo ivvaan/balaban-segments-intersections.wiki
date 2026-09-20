@@ -1,256 +1,190 @@
-# Intersection Registrars and Segment Collections
+# Intersection registrars and segment collections
 
-Balaban's algorithm in this project is intentionally split into three layers:
+> **Branch:** both branches · differences flagged inline  
+> **Level:** overview · [branch differences](Branches)
 
-1. **Intersection algorithm** – purely topological, does not know anything about geometry internals or how intersections are stored.
-2. **Segment collection** – an adapter that exposes the geometric operations needed by the algorithm on the underlying array of segments.
-3. **Intersection registrator** – an adapter from "found intersection" events to an external subsystem that *needs* those intersections (counters, data structures, etc.).
+Balaban's algorithm in this project is deliberately split into three layers:
 
-This page describes the registration system (registrators) and how it interacts with the algorithms and collections in the current implementation.
+1. **the intersection algorithm** — purely topological; it knows nothing about geometry internals
+   or about how intersections are stored;
+2. **the segment collection** — an adapter exposing the geometric operations the algorithm needs,
+   over the underlying array of segments;
+3. **the intersection registrar** — an adapter from "an intersection was found" to whatever
+   subsystem actually *needs* those intersections: a counter, a data structure, a file.
 
-> Note: the class name in the code is `IntersectionRegistrator`. In this text we call such objects *intersection registrars* for clarity.
+This page describes the third layer and how it interacts with the first two.
 
----
+> The class name in the code is `IntersectionRegistrator`. This page calls such objects
+> *registrars* for readability.
 
-## High‑level architecture
+## The architecture
 
-At a high level, the new implementation is structured as:
+**Algorithms** — in `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h` — are templated on a
+segment collection type and call methods on it: `SetCurSeg(sn)`, `SetCurSegCutBE(sn)`,
+`TrivCurSegIntWith(j)`, `FindCurSegIntDownWith(...)`, `FindCurSegIntUpWith(...)`.
 
-- **Algorithms** (in `new_int_finder.h`, `fast_finder.h`, `optimal_finder.h`, etc.) work with a *segment collection* template parameter and call methods like:
-  - `segments.SetCurSeg(sn)`, `segments.SetCurSegCutBE(sn)`, `segments.TrivCurSegIntWith(j)`,
-  - `segments.FindCurSegIntDownWith(...)`, `segments.FindCurSegIntUpWith(...)`, etc.
+**Segment collections** — `CLine1SegmentCollection`, `CLine2SegmentCollection`,
+`CArcSegmentCollection`, `CGraphSegmentCollection`, and **[degenerate_cases]**
+`CIntegerSegmentCollection` — provide those geometric operations, and know *which registrar to
+call* when an intersection is discovered. Each holds a pointer to one:
 
-- **Segment collections** (e.g. `CLine1SegmentCollection`, `CLine2SegmentCollection`, `CArcSegmentCollection`, `CGraphSegmentCollection`, `CIntLineSegmentCollection`) are responsible for:
-  - Providing geometric operations (ordering, intersection checks, clipping to the current stripe);
-  - Knowing *which registrar* to call when an intersection is discovered:
-    - They hold a pointer to an `IntersectionRegistrator`:
-      ```cpp
-      IntersectionRegistrator* registrator = nullptr;
-      ```
-
-- **Intersection registrars** encapsulate:
-  - *What to do* with an intersection when it is found;
-  - *What statistics* are returned to the caller after the algorithm finishes.
-
-The intersection algorithms never directly touch the registrar. They only call collection methods, and those collection methods call the registrar internally.
-
----
-
-## Intersection registrar interface and `reg_type`
-
-A registrar class provides at least the following interface (simplified):
-
+```cpp
+IntersectionRegistrator* registrator = nullptr;
 ```
-struct IntersectionRegistrator { // Bit flags describing what this registrar does / requires. // Defined in registrator.h, used throughout the codebase. static constexpr uint32_t reg_type = ...;
-// Register an intersecting pair, without an explicit intersection point.
-bool register_pair(uint4 s1, uint4 s2);
 
-// Register an intersecting pair along with the intersection point.
-bool register_pair_and_point(uint4 s1, uint4 s2, TPlaneVect p);
+**Registrars** encapsulate what to do with an intersection when it is found, and what statistics
+are handed back once the algorithm finishes.
 
-// Other methods to access statistics or stored results...
+The algorithms never touch a registrar. They call collection methods; those methods call the
+registrar internally. From the algorithm's point of view the registrar is an implementation detail
+of the collection.
+
+## The interface, and `reg_type`
+
+A registrar provides at least:
+
+```cpp
+struct IntersectionRegistrator {
+  // bit flags: what this registrar does, and what it requires
+  static constexpr uint4 reg_type = ...;
+
+  void register_pair(uint4 s1, uint4 s2);
+  void register_pair_and_point(uint4 s1, uint4 s2, const ipoint& p);
+
+  void Alloc(uint4 N);
+  auto get_stat(uint4 stat_type = 0);
+  void combine_reg_data(uint4 n_threads, IntersectionRegistrator* others[]);
+  void write_SVG(uint4 alg, chostream* out);
 };
 ```
 
-The key element is the static `reg_type` bitmask. It encodes both:
+The key element is the static `reg_type` bitmask, built from `_RegistrationType` — `count`,
+`segments`, `point`. It encodes two things at once:
 
-1. **What the registrar is able to handle** (pairs only / pairs + points).
-2. **What the algorithm must provide** (does it need exact intersection points or only information about whether segments intersect).
+1. **what the registrar handles** — pairs only, or pairs and points;
+2. **what the algorithm must therefore provide** — whether exact intersection coordinates need to
+   be computed at all, or only the fact that two segments meet.
 
-For example:
+A counting registrar increments on `register_pair`, forwards `register_pair_and_point` to it, and
+leaves the `point` bit clear to say it does not require coordinates. A storing registrar allocates
+`(s1, s2, p)` records and sets the `point` bit, so collections know they must compute `p`.
 
-- A "just counting" registrar can implement:
-  - `register_pair` – increment a global counter;
-  - `register_pair_and_point` – either ignore the point or forward to `register_pair`;
-  - and set `reg_type` to indicate that it *does not require* intersection points to be computed for correctness.
+## How collections use it
 
-- A "store all intersection points" registrar will:
-  - Actually allocate and store `(s1, s2, p)` tuples;
-  - Set `reg_type` so that collections know they must compute `p` and call `register_pair_and_point`.
+The flag is consumed with `if constexpr`, so the decision costs nothing at run time:
 
-This is heavily used in collections via `if constexpr` and static checks.
-
----
-
-## Registrars in the new implementation
-
-The new implementation supports several registrar types, selected at runtime via the `-r` command line switch (see `seg_int.cpp`, `utils.h`):
-
-```
-enum _Registrator 
-{ 
-per_segm_reg_just_count_stat            = 0, 
-per_segm_reg_max_per_segm_stat         = 1, 
-just_count                             = 2, 
-store_pairs_and_ints_just_count_stat   = 3, 
-just_count_require_intersections       = 4 
-};
-```
-
-Very briefly:
-
-- `per_segm_reg_just_count_stat`  
-  Count intersections, also keep per‑segment counters; report *total number of intersections*.
-
-- `per_segm_reg_max_per_segm_stat`  
-  Same as above but the primary statistic is *maximum number of intersections per segment*.
-
-- `just_count`  
-  Only count total intersections, do not store per‑segment statistics.
-
-- `store_pairs_and_ints_just_count_stat`  
-  Actually store all intersection pairs and points (very memory hungry, usable only for small N). Statistic is still the total count.
-
-- `just_count_require_intersections`  
-  Registrar behaves as if it really stores intersection points: it *requires* the collections to compute intersection coordinates, but may discard them internally while still counting.
-
-In all of these, `reg_type` drives how collections and finders behave.
-
----
-
-## How collections use `reg_type`
-
-Consider `CLine1SegmentCollection` (`lines1_collection.h`). It implements methods like:
-
-```
-template<class IntersectionRegistrator> class CLine1SegmentCollection { 
-public: // ...
-template <bool do_register = true> bool FindIntWith(REAL x1, REAL x2, uint4 s_);
-bool FindCurSegIntDownWith(uint4 s_); 
-auto FindCurSegIntDownWith(uint4* s_, uint4* last); 
-bool FindCurSegIntUpWith(int4 s_);
-auto FindCurSegIntUpWith(uint4* s_, uint4* last); 
-
-// ... 
-};
-```
-
-Inside these functions, the registrar is only used through its type and `reg_type`:
-```
-template <bool do_register = true> 
-bool FindIntWith(REAL x1, REAL x2, uint4 s_) { 
-    // ... geometric computation of intersection ... 
-    if (!do_register) 
-        return true;
-    if constexpr ((RegistrationTypepoint & IntersectionRegistratorreg_type) != 0) 
-        registrator->register_pair_and_point(cur_seg_idx, s, intersection_point); 
-    else 
-        registrator->register_pair(cur_seg_idx, s_);
-    return true; 
+```cpp
+template <bool do_register = true>
+bool FindIntWith(REAL x1, REAL x2, uint4 s_) {
+  // ... geometric computation ...
+  if (!do_register) return true;
+  if constexpr ((_RegistrationType::point & IntersectionRegistrator::reg_type) != 0)
+    registrator->register_pair_and_point(cur_seg_idx, s_, intersection_point);
+  else
+    registrator->register_pair(cur_seg_idx, s_);
+  return true;
 }
 ```
 
+If the `point` bit is set the collection computes the intersection point; if not, it can avoid
+computing it. The same pattern appears in every collection.
 
-Key points:
+This is not a micro-optimization. With the `point` bit clear, the line collections stop solving
+for the intersection altogether and decide the question by comparing cached `Y` values at the
+stripe boundary — see [Intersecting pairs only](Intersecting-pairs-only-algorithm). The whole
+geometric predicate leaves the inner loop.
 
-- If `IntersectionRegistrator::reg_type` has the `point` bit *set*, the collection computes the intersection point and calls `register_pair_and_point`.
-- If not, it can avoid computing the actual point and only call `register_pair`.
+That is also why there are two counting registrars that behave identically but measure different
+things: `SimpleCounter` leaves the bit clear and takes the cheap path (`-rc`), while
+`SimpleCounter2` sets it and forces the full computation (`-rC`). Use `-rC` to compare algorithms
+on equal work, `-rc` for the library's fastest honest answer.
 
-The same pattern appears in `CLine2SegmentCollection`, `CArcSegmentCollection`, `CIntLineSegmentCollection`, etc.
+## The registrars
 
-This allows:
+Selected at run time with `-r` (see [Command line](Command-line)); the values are the
+`_Registrator` enum in `utils.h`.
 
-- Using the same algorithms and collections for “points + pairs” and “pairs only”:
-  - no branching on a runtime flag;
-  - no virtual calls in the hot path (everything is resolved at compile time through templates).
+| `-r` | `_Registrator` | Keeps | Reported statistic |
+|---|---|---|---|
+| `p` | `per_segm_reg_just_count_stat` | total plus a counter per segment | total number of intersections |
+| `P` | `per_segm_reg_max_per_segm_stat` | the same | **maximum** intersections on one segment |
+| `c` | `just_count` | one counter | total |
+| `r` | `store_pairs_and_ints_just_count_stat` | every pair and point — very memory hungry, small `N` only | total |
+| `C` | `just_count_require_intersections` | one counter, but behaves as if it stored points, so collections must compute the coordinates | total |
 
----
+Classes: `JustCountingRegistrator`, `PerSegmCountingRegistrator`, `PairAndPointRegistrator`, and
+**[degenerate_cases]** `PairRegistrator`. Aliases: `SimpleCounter`, `SimpleCounter2`,
+`PerSegmCounter`, `TrueRegistrator`.
 
-## How algorithms interact with collections and registrars
+`PairAndPointRegistrator` is also the only one implementing `write_SVG`, drawing one circle per
+intersection with a CSS class per algorithm, so results from different algorithms can be overlaid.
 
-The intersection algorithms (`CTrivialIntFinder`, `CSimpleSweepIntFinder`, fast/optimal finders) are templated on a *segment collection* type, not on a registrar type directly:
-```
-class CTrivialIntFinder { 
-public: 
-    template<class SegmentsColl> 
-    void find_intersections(SegmentsColl &segments) { 
-        uint4 N = segments.GetSegmNumb(); 
-        for (uint4 i = 0; i < N-1; ++i) { 
-            segments.SetCurSeg(i); 
-            for (uint4 j = i + 1; j < N; ++j) 
-                segments.TrivCurSegIntWith(j); 
-            }; 
-        }; 
-    };
-```
+Because `K` can be `O(N²)`, `-rr` is refused above 20 000 segments.
 
-- The algorithm invokes purely *topological* operations from the collection:
-  - `SetCurSeg(i)`, `TrivCurSegIntWith(j)`.
+## Wiring
 
-- The collection:
-  - knows the actual concrete segment type (`TLineSegment1`, `TLineSegment2`, `TArcSegment`, `TIntegerSegment`, etc.);
-  - knows the current `IntersectionRegistrator*` and calls its methods when appropriate.
+The front-end code decides, from the command line, which registrar to instantiate, which segment
+type and collection to use, and which algorithm to run. The registrar reaches the collection
+through its constructor or `SetRegistrator`:
 
-This separation ensures:
+```cpp
+MyRegistrar reg;
+CLine1SegmentCollection<MyRegistrar> coll(n, segment_array, &reg);
 
-- Algorithms do not depend on particular geometric representation.
-- Algorithms do not depend on how or where intersections are stored.
-
-The registrar is effectively an implementation detail of the collection from the algorithm’s point of view.
-
----
-
-## Where registrars are created and wired
-
-The wiring happens in the “front end” code (`seg_int.cpp`, `intersection_finder.cpp`, `intersection_finder.h`):
-
-- Command line options (`-r`, `-a`, `-s`, `-d`, etc.) determine:
-  - which registrar implementation to instantiate;
-  - which segment type / collection type to use;
-  - which algorithm (trivial, simple sweep, fast, optimal, Bentley–Ottmann, etc.) to run.
-
-- The registrar is passed into the segment collection constructor or via `SetRegistrator`:
-```
-MyRegistrar reg(...); 
-CLine1SegmentCollection<MyRegistrar> coll(..., &reg);
+CFastIntFinder finder;
+finder.prepare_ends(coll);
+finder.find_intersections(coll);        // the algorithm only ever sees the collection
 ```
 
--The algorithm then receives only the collection:
+Afterwards the outer code queries the registrar for the total count, the maximum per segment, or
+the stored pairs and points. See [Usage](Usage).
+
+## Parallel runs
+
+A parallel run needs *several* registrars, one per worker, so that no synchronization is required
+in the hot loop. Results are merged afterwards through `combine_reg_data`.
+
+**[master]** this leaks. The parallel driver knows about an array of registrars and has to pass
+them down and wire them into the cloned collections itself, spacing them apart by hand so that two
+threads do not share a cache line. It slightly violates the "the algorithm is unaware of
+registration" idea that the rest of the design holds to.
+
+**[degenerate_cases]** this was the redesign the leak was asking for. `CRegistratorFactory<Registrar>`
+in `registrator.h` owns the main registrar, creates the clones in `InitClone(n_threads)`, hands
+each worker its own through `GetRegistrator(thread_index)`, and merges them in
+`CombineRegData()`. The padding that keeps them off each other's cache lines is computed rather
+than hard-coded:
+
+```cpp
+constexpr uint4 cache_line_size = std::hardware_constructive_interference_size;
+constexpr uint4 reg_margin = (cache_line_size + sizeof(Registrar) - 1) / sizeof(Registrar);
 ```
-CFastIntFinder finder; finder.find_intersections(coll);
-```
 
-From the registrar’s perspective:
+The parallel entry point there takes no registrar array at all —
+`find_intersections(n_threads, segments)`. Registrars in this branch also implement `Reset()`, to
+start counting again on the same collection, and `Flash()`, to flush anything a clone buffered
+before it is destroyed.
 
-- It gets called during the run;
-- After the run finishes, the outer code queries it for:
-- total intersection count;
-- maximum intersections per segment;
-- stored pairs/points, etc.
+Either way the invariant of the layering holds: algorithms never call registrars, collections call
+exactly the one they were constructed with, and a parallel run is several independent
+*(collection, registrar)* pairs running the same algorithm over disjoint ranges.
 
----
+## Writing your own
 
-## Limitations and current parallel handling
+A registrar needs `reg_type`, `register_pair`, `register_pair_and_point`, `Alloc`, `get_stat`,
+`combine_reg_data` and `write_SVG` — the last two may be empty if you never run in parallel and
+never emit SVG. Set `reg_type` honestly: claiming `point` when you do not need coordinates costs
+real time in the inner loop, and omitting it when you do means `register_pair_and_point` is never
+called.
 
-In the current code, parallel versions of the suboptimal algorithm need *multiple* registrars (one per worker / stripe / thread). This leads to a somewhat leaky dependency:
+This is what lets new ways of *consuming* intersections, and new geometric representations, be
+added without touching the algorithms.
 
-- The parallel driver currently knows about an array of registrars and has to pass themdown or wire them into collections appropriately.
-- This slightly violates the original idea “algorithm is unaware of registration details”.
+## See also
 
-This is an areaexplicitly considered for redesign (e.g. via factories or composite registrars) but **the current implementation** as of this branch still:
-
-- Exposes one registrar pointer in each collection;
-- Uses different registrar instances for different collections in parallel runs;
-- Merges results at the higherlevel.
-
-From the wiki perspective, it is important to understand:
-
-- Algorithms never call registrars directly.
-- Collections always call one registrar instance they were constructed with.
-- Parallel modes are implemented by creating *separate (collection, registrar)* pairs and running the same algorithm on disjoint subsets of input segments.
-
----
-
-## Summary
-
-- **Intersection registrars** are the interface between the intersection-finding engine and anyexternal subsystem that needs the intersections.
-- **Algorithms** are pure in the sense that they operate only on the abstract segment collection interface and never touch registrars directly.
-- **Segment collections** adapt raw arrays of segments to the algorithm, and route discovered intersections to the registrar, using `reg_type` to decide whether to compute and pass explicit intersection points.
-- Different registrar implementations provide:
-- simple counting,
--per‑segment statistics,
-- full storage of pairs and intersection points,
-- or combinations of these.
-- Parallel implementations create multiple independent(collection, registrar) pairs and later combine registrar results at the outer level.
-
-This design allows adding new ways to *consume* intersections (new registrars) and new geometric segment representations (new collections) without changing the core algorithms.
+- [Usage](Usage) — putting a collection and a registrar together
+- [New implementation](New-implementation) — the collection side of the contract
+- [Command line](Command-line) — the `-r` flag
+- [Intersecting pairs only](Intersecting-pairs-only-algorithm) — what the `point` bit switches off
+- [Suboptimal, parallel](Suboptimal-parallel)
+- [Degenerate cases](Degenerate-cases) — why the integer collection registers pairs only

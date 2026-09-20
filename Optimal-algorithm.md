@@ -1,5 +1,8 @@
 # Optimal Algorithm
 
+> **Branch:** both branches · differences flagged inline  
+> **Level:** overview · [branch differences](Branches)
+
 ## Overview
 
 This implementation is based on the original paper by Ivan J. Balaban: "An optimal algorithm for finding segments intersections," Proceedings of the Eleventh Annual Symposium on Computational Geometry, pp. 211–219, June 5–7, 1995, Vancouver, British Columbia, Canada. ([Available from ACM Digital Library](https://dl.acm.org/doi/pdf/10.1145/220279.220302))
@@ -14,11 +17,23 @@ The key enhancement is inheritance of ancestor staircase segments, which reduces
 
 The original paper's splitting procedure for the optimal algorithm is unnecessarily complicated. Specifically, Condition 3 (p. 216) is redundant and has been removed from this implementation.
 
-Additionally, instead of inheriting one segment per four (as suggested in the paper), this implementation inherits one segment per 16 (controlled by the `inherit_each` constant, currently set to 15). This provides a better balance between recursion depth and staircase complexity.
+Additionally, instead of inheriting one stair in four as the paper suggests, this implementation
+inherits roughly one in sixteen. The constant is `inherit_each`: **15** in the New implementation
+(`optimal_finder.h`) and **16** in the [Old implementation](Old-implementation). The first stair
+inherited is at `inherit_offset = inherit_each / 2`, and every `inherit_each`-th stair after it.
+This trades a slightly more complex staircase for a shallower recursion.
 
-## Recursion Depth Control
+## Recursion depth control
 
-To maintain the O(N log N + K) complexity guarantee, the implementation limits the maximum number of consecutive recursive calls without stripe subdivision to a constant value (currently 32, defined as `max_call` in the code).
+The [suboptimal algorithm](Suboptimal-algorithm) may repeat `Split` on the same stripe instead of
+cutting it, whenever `Split` found enough intersections to pay for itself. Left unbounded that
+breaks the complexity guarantee, so the optimal algorithm caps the number of consecutive
+repetitions at `max_call`: **32** in `optimal_finder.h`, **16** in the
+[Old implementation](Old-implementation). `FindR` also tightens the cap as it descends — it
+subtracts 2 (or 4, when cutting into four parts) on each level.
+
+This is the one place where the two variants really differ in kind: the fast variant applies no
+such cap at all, which is part of why it is O(N log² N + K) rather than O(N log N + K).
 
 ## Optimal Split Procedure
 
@@ -57,52 +72,57 @@ This hybrid approach leverages the strengths of both algorithms:
 - For small parent staircases, the simpler suboptimal procedures are faster
 - For large parent staircases, the optimal procedures reduce recursion depth
 
-## Performance Testing: Mixed Distribution
+## Performance on the Mixed distribution
 
-To demonstrate situations where the optimal algorithm can outperform the suboptimal variant, a special test distribution called **Mixed** has been added.
+The [Mixed distribution](Mixed-distribution) was added specifically to build a case where the
+optimal algorithm wins: one third nearly x-parallel "long" segments, two thirds "short" ones.
+That combination produces the deep recursion with large staircases that staircase inheritance is
+designed for.
 
-### Mixed Distribution Description
+### Performance results
 
-The Mixed distribution is a combination of:
-- **"Long" segments** (1/3 of total): Nearly X-parallel segments with heights scaled by p/N
-- **"Short" segments** (2/3 of total): Short segments with lengths scaled by p/N
+[[/img/fast_vs_optimal.png|Fast (suboptimal) versus optimal on the Mixed distribution]]
 
-where p is a user-supplied parameter and N is the total number of segments.
+Running time divided by `N`. The two curves cross at roughly **N = 1.1·10⁷**: below that the
+suboptimal variant wins, above it the optimal one does, and the gap widens from there. So the
+optimal algorithm needs **millions** of segments before it comes out ahead. See
+[Mixed distribution](Mixed-distribution#where-the-crossover-is) for the exact parameters and for
+how far the crossover has moved over time.
 
-### Construction Details
+On this distribution the optimal algorithm also outperforms
+[Bentley & Ottmann](Bentley-Ottmann).
 
-**"Long" segments** are constructed as follows:
-1. Generate a set of segments with uniformly distributed endpoints
-2. Scale the Y-extent (height) of each segment by the factor p/N
-
-**"Short" segments** are constructed as follows:
-1. Generate a set of segments with uniformly distributed endpoints
-2. Scale the length of each segment by the factor p/N
-
-### Performance Results
-
-On the Mixed distribution:
-- The optimal algorithm can be faster than the suboptimal variant starting from several millions segments
-- It also outperforms the Bentley & Ottmann algorithm
-
-![Fast (suboptimal) vs optimal for mixed distribution](https://github.com/ivvaan/balaban-segments-intersections/blob/master/img/fast_vs_optimal.png)
-
-
-**Practical Note:** The Mixed distribution is highly artificial and does not represent typical real-world data. Therefore, for practical applications, the suboptimal (fast) algorithm is recommended in most cases.
+**Practical note:** the Mixed distribution is highly artificial and does not resemble real-world
+data. For practical use the suboptimal (fast) algorithm remains the recommendation.
 
 ## Code Pointers
 
-- **New implementation (template-based SHF):**
-  - `COptimalIntFinder` class in `optimal_finder.h`
-  - `optSplit`, `optFindIntI`, `optMerge` methods
-  - Constants: `inherit_each`, `inherit_offset`, `big_staircase_threshold`, `max_call`
+**New implementation** — `COptimalIntFinder` in `optimal_finder.h`, in both branches.
 
-- **Old implementation (function-pointer SHF):**
-  - `CIntersectionFinder<is_line_seg>::optFindR` in `intersection_finder.cpp`
-  - `optSplit`, `optFindIntI`, `optMerge` helper functions
-  - Same constant definitions
+The methods are plain overrides and carry **no `opt` prefix**: `FindR`, `Split`, `Merge`,
+`InsDel`, `FindInt`, `FindIntI`. The `opt*` names belong to the Old implementation only.
+Constants: `inherit_each`, `inherit_offset`, `big_staircase_threshold`, `max_call`, `undef_loc`.
+The inheritance bookkeeping lives in the `father_loc` array: a negative or zero entry marks an
+*original* stair, a positive one an *inherited* stair and also records where it sat in the parent
+staircase, which is what lets `FindIntI` start its binary search in a range of `inherit_each`
+rather than the whole staircase.
 
-## Related Documentation
+**[master] Old implementation** — `CIntersectionFinder<is_line_seg>::optFindR`, `optSplit`,
+`optMerge`, `optFindInt`, `optFindIntI`, `optInsDel` in `intersection_finder.cpp`.
 
-- [Suboptimal Algorithm](Suboptimal-algorithm) — foundation and core concepts
-- [Home](Home) — overview of all algorithms
+Two structural notes about `COptimalIntFinder`:
+
+- it has its **own** `FindR`, and does not use `FindRNoChecks`, `MultipleCutting` or `SISFindR`
+  (see [Cut-dispatching functions](Cut-dispatching-functions)). It either repeats `Split`, or
+  cuts the stripe into 2, or into 4;
+- it has **no parallel version** and no `from`/`to` overload, so `-a16` always runs the fast
+  variant.
+
+## See also
+
+- [Suboptimal algorithm](Suboptimal-algorithm) — the foundation; read it first
+- [Split](Split) — including the inheriting variant
+- [Cut-dispatching functions](Cut-dispatching-functions) — how this algorithm's `FindR` differs
+- [Mixed distribution](Mixed-distribution) — the test case above
+- [Old implementation](Old-implementation) — where the `opt*` names come from
+- [Branches](Branches)

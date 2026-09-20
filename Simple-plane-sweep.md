@@ -1,5 +1,8 @@
 # Simple Plane Sweep Algorithm
 
+> **Branch:** both branches  
+> **Level:** overview · [branch differences](Branches)
+
 ## Overview
 
 The simple plane sweep algorithm is a classical event-driven approach for finding segment intersections. It maintains a set of segments intersecting a vertical sweep line as the line moves from left to right across the plane, processing events at each endpoint.
@@ -45,20 +48,23 @@ for i = 0 to 2N-1:
 
 ```
 
-### Segment Removal Implementation
+### Removing a segment
 
-The implementation uses **bubble-sort-style removal**:
-- To remove segment s from the active set, the algorithm:
-  1. Locates s in the set (scanning from the end backwards if optimized)
-  2. Shifts elements backward to fill the gap
-  3. Decrements the set size
+The active set is a plain array, and removal is a linear scan plus a shift:
 
-This avoids the need for balanced tree structures but maintains simplicity at the cost of O(N) worst-case removal time.
+**[master]** the loop scans backwards from the end, swapping as it goes, and stops at the segment
+it is looking for. **[degenerate_cases]** the same thing is written as `std::remove`, with an
+assertion that exactly one element was removed.
+
+Either way removal is O(VC) in the worst case. That is the trade: no balanced tree to maintain,
+no node allocation, and an array that stays contiguous in cache — which is why the algorithm
+does so well whenever the active set is small.
 
 ## Complexity Analysis
 
-Time Complexity: O(N (log N+VC(S))
-Space Complexity O(N)
+Time: **O(N · (log N + VC(S)))** — sorting the endpoints, plus one pass over the active set per
+begin endpoint.  
+Space: **O(N)**.
 
 where:
 - **N** = number of segments
@@ -67,8 +73,10 @@ segments crossing any vertical line for the set `S`.
 
 VC(S) is computed by `prepare_ends` (see `CommonImpl::prepare_ends`)
 
-For low values of VC(S), the algorithm is very efficient and 
-can be chosen atomatically (not in this implementation).
+For small VC(S) this is very efficient — so much so that the Balaban implementation falls back to
+a close relative of it, `SISFindR`, when the average vertical cardinality is below 35 (see
+[Cut-dispatching functions](Cut-dispatching-functions)). Choosing between the two automatically
+for the whole input is not done here.
 
 **Advantages**:
 - Simple, straightforward implementation
@@ -101,9 +109,16 @@ According to the [Short Distribution](Short-distribution) documentation:
   - `SSCurSegIntWith(j)` — finds intersection (SS = Simple Sweep)
 
 ### Old Implementation (Function-pointer based)
-- **Method**: `CIntersectionFinder<is_line_seg>::simple_sweep()` in `intersection_finder.cpp`
+- **Method**: `CIntersectionFinder<is_line_seg>::simple_sweep()` in `intersection_finder.cpp`. **[master]** only.
 - **Similar structure**: segment set management with pairwise intersection testing
-- **Segment functions**: Uses `_FindAndRegIPoints` for intersection detection
+- **Segment functions**: uses `_FindAndRegIPoints` for intersection detection
+
+## See also
+
+- [Trivial algorithm](Trivial-algorithm) — the baseline this improves on
+- [Suboptimal algorithm](Suboptimal-algorithm) — what beats it once intersections get dense
+- [Cut-dispatching functions](Cut-dispatching-functions) — `SISFindR`, the same idea inside Balaban
+- [Bounding-rectangle intersection](Rectangles-algorithm) — uses the same final intersection test
 
 ### Helper Methods
 - **Endpoint sorting**: Uses standard library `std::sort()` on segment endpoints

@@ -1,41 +1,138 @@
-To get segment intersections you need to create a combination of segments' collection and a registrator. For that the purpose you can use ready collections
- 
-* CArcSegmentCollection
-* CLine1SegmentCollection
-* CLine2SegmentCollection
-* CGraphSegmentCollection
+# Usage
 
-and registrators
+> **Branch:** both branches · differences flagged inline  
+> **Level:** overview · [branch differences](Branches)
 
-* JustCountingRegistrator
-* PerSegmCountingRegistrator
-* PairAndPointRegistrator
+To find intersections you combine three things: a **segment collection**, a **registrar**, and an
+**intersection finder**. The first two are chosen at compile time and can be mixed freely.
 
-and freely combine them together.
+## 1. Pick a registrar
 
-Registrator needs to write back to your strictures information about intersections found.
+| Class | Alias | Reports |
+|---|---|---|
+| `JustCountingRegistrator` | `SimpleCounter` | a count |
+| `JustCountingRegistrator` with `_RegistrationType::point` | `SimpleCounter2` | a count, but forces full intersection computation |
+| `PerSegmCountingRegistrator` | `PerSegmCounter` | a count per segment |
+| `PairAndPointRegistrator` | `TrueRegistrator` | every pair and every point |
+| `PairRegistrator` **[degenerate_cases]** | — | every pair |
 
-You can also implement you own registrator and collection classes according to you needs or implement just collection class with build in registration abilities. Finally you get your collection, for example
+The aliases exist because the classes are templates. **[master]** they are templated on the point
+type, so the spelling is `JustCountingRegistrator<TPlaneVect>`; **[degenerate_cases]** only
+`PairAndPointRegistrator` still takes that parameter. Use the aliases and the difference stops
+mattering. See [Intersection registrars](Intersection-registrars).
 
-````  
-     JustCountingRegistrator reg;
-     CLine1SegmentCollection<JustCountingRegistrator> collection(..., &reg);
-````
-Next, you need to initialize appropriate intersection finding object. For example to use Balaban fast algorithm initialization looks this way:
+## 2. Pick a collection
 
-````  
-     CFastIntFinder intersection_finder;
-````
+| Class | Header | Segments as |
+|---|---|---|
+| `CLine1SegmentCollection` | `lines1_collection.h` | `origin + t·shift` |
+| `CLine2SegmentCollection` | `lines2_collection.h` | `y = a·x + b`, `x1 ≤ x ≤ x2` |
+| `CArcSegmentCollection` | `arcs_collection.h` | circular arcs |
+| `CGraphSegmentCollection` | `graph_collection.h` | edges of a cycle |
+| `CIntegerSegmentCollection` **[degenerate_cases]** | `int_lines_coll.h` | integer coordinates, exact predicates |
 
-For CTrivialIntFinder and CSimpleSweepIntFinder intersection finding objects you don't need any preparations by calling find_intersections you done. For CFastIntFinder and others you need to call prepare_ends first.
+```cpp
+SimpleCounter reg;
+CLine1SegmentCollection<SimpleCounter> collection(n, segment_array, &reg);
+```
 
-````  
-     intersection_finder.prepare_ends(collection);
-     intersection_finder.find_intersections(collection);
-````
+The collection does not own the segment array — it takes a pointer to your data and reads it in
+place.
 
-That's it.
+## 3. Pick a finder and run
 
-Why is prepare_ends made separate?
+```cpp
+CFastIntFinder finder;
+finder.prepare_ends(collection);
+finder.find_intersections(collection);
 
-Normally you need to write down the intersections found into some data structure (that regisrartor is used for). But you don't know in advance the number of the intersections. So you need dynamically extendable data structure and it can be slow. Another approach is to run intersection finding procedure twice. First run intersection finding procedure just collects data about intersection count, then allocate data structure of exact size you need to fit all the intersections, finally run intersection finding procedure second time to store all the intersections you need. Having prepare_ends separate we may run it (prepare_ends) only once.
+auto total = reg.get_stat();
+```
+
+`CTrivialIntFinder` and `CSimpleSweepIntFinder` need no preparation — call
+`find_intersections` directly. Every Balaban-based finder (`CFastIntFinder`,
+`COptimalIntFinder`, and **[master]** `CMemSaveIntFinder`) needs `prepare_ends` first.
+
+In parallel:
+
+```cpp
+// [master] — you supply n_threads-1 extra registrars
+CFastIntFinder finder;
+finder.prepare_ends(collection);
+finder.find_intersections(collection, n_threads, extra_registrars);
+collection.GetRegistrator()->combine_reg_data(n_threads, extra_registrars);
+
+// [degenerate_cases] — the registrar factory owns the clones
+CFastIntFinder finder;
+finder.prepare_ends(collection, /*is_parallel=*/true);
+finder.find_intersections(n_threads, collection);
+```
+
+See [Suboptimal, parallel](Suboptimal-parallel).
+
+## Why `prepare_ends` is a separate call
+
+Usually you want to *store* the intersections, and you do not know in advance how many there will
+be. A growable container is the obvious answer and a slow one.
+
+The alternative is to run twice: once with a counting registrar to learn `K`, then allocate
+exactly `K` records and run again with a storing registrar. That only pays off if the second run
+can skip the work the first one already did — and the expensive preparation is sorting the
+endpoints and measuring the vertical cardinality, which does not depend on the registrar at all.
+
+Keeping `prepare_ends` separate lets you call it **once** and run `find_intersections` twice.
+
+```cpp
+// one registrar type, two modes
+struct MyRegistrar {
+  static constexpr uint4 reg_type = _RegistrationType::count
+                                  + _RegistrationType::segments
+                                  + _RegistrationType::point;
+  bool storing = false;
+  uint8 counter = 0;
+  std::vector<Record> out;
+
+  void register_pair_and_point(uint4 s1, uint4 s2, const TPlaneVect& p) {
+    if (storing) out.push_back({s1, s2, p});
+    else         ++counter;
+  }
+  void register_pair(uint4 s1, uint4 s2) { ++counter; }
+  void Alloc(uint4) {}
+  auto get_stat(uint4 = 0) { return counter; }
+  void combine_reg_data(uint4, MyRegistrar*[]) {}
+  void write_SVG(uint4, chostream*) {}
+};
+
+MyRegistrar reg;
+CLine1SegmentCollection<MyRegistrar> collection(n, segment_array, &reg);
+
+CFastIntFinder finder;
+finder.prepare_ends(collection);          // sorts endpoints, measures VC — once
+
+finder.find_intersections(collection);    // pass 1: count
+reg.out.reserve(reg.counter);             // exact size, no reallocation
+reg.storing = true;
+
+finder.find_intersections(collection);    // pass 2: store, no second prepare_ends
+```
+
+The registrar type has to be the same in both passes: it is a template argument of the
+collection, and `reg_type` is a compile-time constant, so swapping in a different registrar class
+means a different collection type. A mode flag inside one registrar is the way to do it.
+
+**[degenerate_cases]** call `collection.ResetRegistration()` between the two runs.
+
+## Rolling your own
+
+Both halves are open. You can write a collection for your own segment representation — implement
+the interface in [New implementation](New-implementation), or, in `degenerate_cases`, satisfy the
+concepts in `collection_base.h` and let the compiler tell you what is missing. You can write a
+registrar that writes straight into your own data structures. Or you can do both in one class, if
+your segments and your output naturally live together.
+
+## See also
+
+- [New implementation](New-implementation) — the full collection interface
+- [Intersection registrars](Intersection-registrars)
+- [Command line](Command-line) — the benchmark driver, which is itself an example of all this
+- [Suboptimal algorithm](Suboptimal-algorithm) — what `CFastIntFinder` actually does
