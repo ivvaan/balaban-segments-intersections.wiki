@@ -133,7 +133,7 @@ In terms of degeneracy robustness, `rectangles` is most comparable to `simple sw
 
 `simple sweep` can be faster in two regimes:
 
-1. **Very sparse intersections**: on average, at most ~2 intersections per segment.
+1. **Very sparse intersections**: on average, at most ~0.5 intersections per segment.
 2. **Very dense intersections**: more than `N/100` intersections per segment on average.
 
 In those regimes, the speed advantage is usually moderate (about `1.5x–2x`).
