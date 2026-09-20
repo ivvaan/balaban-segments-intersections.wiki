@@ -17,7 +17,7 @@ get away with less.
 Installing the bottom sentinel overwrites a stair of the **previous** staircase, so the `CSentinel`
 class restores it on scope exit (RAII).
 
-[[/img/sentinels.png|The staircase and the sentinels]]
+[[/img/sentinels.png|alt=The staircase and the sentinels]]
 
 *The figure labels the staircase “Ladder”, the name used in the source — see
 [Terminology](Suboptimal-algorithm#terminology).*

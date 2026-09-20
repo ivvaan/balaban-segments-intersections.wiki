@@ -25,7 +25,7 @@ recommend the optimal algorithm for practical use. What it demonstrates is proof
 
 ## Where the crossover is
 
-[[/img/fast_vs_optimal.png|Fast (suboptimal) versus optimal on the Mixed distribution]]
+[[/img/fast_vs_optimal.png|alt=Fast (suboptimal) versus optimal on the Mixed distribution]]
 
 Running time divided by `N`, so a horizontal line would mean linear behaviour. The two curves
 cross at roughly **N = 1.1·10⁷**: below that the suboptimal variant wins, above it the optimal
