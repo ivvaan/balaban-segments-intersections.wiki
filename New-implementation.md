@@ -158,7 +158,9 @@ degenerate input. What makes that possible is the design rule the whole branch i
 [*what happens at the boundary stays at the boundary*](Degenerate-cases#core-design-principle-what-happens-at-the-boundary-stays-at-the-boundary):
 every degeneracy is dealt with inside the [`InsDel`](InsDel-and-bubbling-up) call for its vertical
 line, so `Split` and [`Merge`](Merge) see only the non-degenerate interior of a stripe and can run
-at full speed.
+at full speed. `InsDel`, `GetEndsListFirst` and `GetEndsListNext` are the one part of this
+interface whose requirements are not obvious from a signature — they are specified under
+[the contract](InsDel-and-bubbling-up#the-contract-for-a-collection-of-your-own).
 
 ## Which algorithm needs what
 

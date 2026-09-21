@@ -126,7 +126,10 @@ means a different collection type. A mode flag inside one registrar is the way t
 
 Both halves are open. You can write a collection for your own segment representation — implement
 the interface in [New implementation](New-implementation), or, in `degenerate_cases`, satisfy the
-concepts in `collection_base.h` and let the compiler tell you what is missing. You can write a
+concepts in `collection_base.h` and let the compiler tell you what is missing. The compiler will
+not tell you what `InsDel` has to *do*, though: if your segments can share coordinates, read
+[the contract](InsDel-and-bubbling-up#the-contract-for-a-collection-of-your-own) first, because
+everything that happens exactly on a stripe boundary is the collection's responsibility there. You can write a
 registrar that writes straight into your own data structures. Or you can do both in one class, if
 your segments and your output naturally live together.
 

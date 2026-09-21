@@ -192,6 +192,11 @@ first-endpoints of that boundary with `GetEndsListFirst` / `GetEndsListNext` and
 That split is deliberate: the collection knows the geometry of the boundary, the finder knows the
 staircase stack, and neither needs the other's data.
 
+The rest of this section describes how these three methods are implemented here. What the algorithm
+actually *requires* of them — the preconditions it guarantees and the postconditions it relies on —
+is written out separately, for anyone building a collection of their own, under
+[the contract](InsDel-and-bubbling-up#the-contract-for-a-collection-of-your-own).
+
 An ordinary, single endpoint is delegated to `InsDelOrdinary`, which runs `ReorderStep` and
 `EndInresect` in both the remove and the insert case, and inserts by walking `L` down from the top
 with `SetCurPointAtBeg` and `UpperCurPoint`.

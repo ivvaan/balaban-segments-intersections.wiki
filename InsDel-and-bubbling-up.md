@@ -230,6 +230,84 @@ The collection also keeps the plain, non-degenerate version — `CollectionBase:
 floating-point collections, and `CIntegerSegmentCollection::InsDelOrdinary` for a boundary carrying
 a single endpoint.
 
+## The contract, for a collection of your own
+
+**[degenerate_cases]** Once `InsDel` lives in the collection, the algorithm has no other way of
+learning what happened on a boundary: it calls three methods and believes the result. Anyone
+writing a collection that handles degeneracies has to satisfy all three, so here is what each side
+owes the other. [Degenerate cases](Degenerate-cases) describes the worked implementation; this is
+the specification it satisfies.
+
+### `void InsDel(uint4& L_size, uint4* L, uint4 end_rank)`
+
+**What you may assume on entry:**
+
+- `L[0 .. L_size)` is the active set, in your own vertical order immediately to the **left** of the
+  boundary at `end_rank`.
+- The current stripe's **right** boundary has already been set to `end_rank`, so `E` is that
+  boundary's `X`. The **left** boundary is *not* reliable — the value still stored there may belong
+  to some other stripe. The finder maintains this by an invariant worth knowing about: `FindR`,
+  `FindRNoChecks` and `SISFindR` each return with the right boundary equal to their own
+  `interval_right_rank`, which is exactly the rank the next `InsDel` is called at.
+- `L` has room for the `max_segm_on_vline` your own `Prepare` reported, plus a little headroom the
+  finder allocates for [sentinels and guards](Sentinels-and-guards).
+
+**What you must deliver on return:**
+
+- Every segment whose right end is at this boundary is gone from `L`; every segment that becomes
+  active here is in it.
+- `L[0 .. L_size)` is ordered by the vertical order immediately to the **right** of the boundary,
+  under the same tie-break your `LBelow` / `RBelow` use. The algorithm treats this as the `L` of the
+  next stripe and never re-checks it.
+- **Every intersection lying exactly on this boundary has been found and registered, exactly
+  once.** Nothing on the line may be left over for `Split`, [`Merge`](Merge) or `FindIntI`. This is
+  the whole of *what happens at the boundary stays at the boundary*, and it is what lets those
+  procedures keep `line_segments == state_true`.
+- `L_size` has not exceeded `max_segm_on_vline` at any point — which is why removals come before
+  insertions.
+
+Intersections strictly *inside* a stripe are none of your business; they belong to the algorithm.
+
+### `uint4* GetEndsListFirst(uint4 end_rank)` and `uint4* GetEndsListNext(uint4*)`
+
+These are called immediately after your `InsDel` returns, and only when the call is not at the top
+of the recursion. Together they enumerate the segments that **begin** at this boundary: each call
+returns a pointer from which `get_segm(*p)` yields a segment number, and `nullptr` ends the walk.
+
+- Include **vertical** segments, even though they never enter `L`. A vertical lives entirely on
+  this line, so the only chance to find its crossings with the ancestor staircases is here.
+- Each segment at most once — a repeat becomes a duplicated intersection report.
+- Order does not matter, and the enumeration has to survive your own `InsDel`, since the finder
+  walks it afterwards.
+
+For each segment the finder then calls `SetCurSeg4Bubble(sn)` and `FindIntI`, which climbs using
+`GetSegR(sn)` and locates the segment in each ancestor staircase with `UnderCurPoint`. So those
+three have to agree with one another: the rank `GetSegR` reports, the segment `SetCurSeg4Bubble`
+installs and the point `UnderCurPoint` compares against are all describing the same thing.
+
+### If your coordinates have no ties
+
+`CollectionBase::InsDel` is the whole job in that case: remove the segment if the endpoint is a
+last one, otherwise insertion-sort it in by its begin point; `GetEndsListFirst` returns the single
+entry when the endpoint is a first one, and `GetEndsListNext` always returns `nullptr`. Inherit it
+and stop there.
+
+### If they do
+
+The order `CIntegerSegmentCollection` uses is the one to copy, because each step depends on the
+previous one having run:
+
+1. remove the segments whose right end is on this line;
+2. reverse each run of segments that meet at a common point on the line, and register those pairs —
+   they exchange vertical order as the sweep passes through, and the reversal is what leaves `L`
+   correct to the right;
+3. register every remaining incidence on the line: endpoints lying on passing segments, vertical
+   against vertical, vertical against passing segments;
+4. insert the segments that begin here, in the order they will have to the right of the line.
+
+`DelStep`, `ReorderStep`, `AllIntCurLine` and `InsStep` are those four steps; see
+[Degenerate cases](Degenerate-cases#the-steps) for what each one does in detail.
+
 ## Signatures, per implementation
 
 The argument conventions are not uniform, which is worth knowing before reading a call site:
