@@ -200,7 +200,7 @@ See [Optimal algorithm](Optimal-algorithm) for what they control.
 
 The Old implementation does not handle them, and cannot be made to without surgery: because the
 algorithms read coordinates directly, teaching them about coinciding endpoints, collinear
-overlaps or several endpoints on one vertical line means editing `Split`, `Merge`, `FindInt`,
+overlaps or several endpoints on one vertical line means editing [`Split`](Split), [`Merge`](Merge), `FindInt`,
 `FindIntI` and `SearchInStrip` — and those edits would slow down every segment type, including
 the ones with no degeneracies at all.
 
@@ -216,4 +216,6 @@ out: the algorithms there are untouched, and a new collection does the work. See
 - [Bentley & Ottmann](Bentley-Ottmann) — implemented here and nowhere else
 - [Intersecting pairs only](Intersecting-pairs-only-algorithm) — likewise
 - [Suboptimal algorithm](Suboptimal-algorithm) · [Optimal algorithm](Optimal-algorithm)
+- [Staircase](Staircase) · [Split](Split) · [Merge](Merge) · [InsDel and bubbling up](InsDel-and-bubbling-up) — the procedures, with the `opt*` and `ms*` variants noted
+- [Comparing with the theory](Mixed-distribution#comparing-with-the-theory-instead) — `my_counter`, `COUNTERS_ON` and what is left of the operation counters, which live in this class
 - [Trivial algorithm](Trivial-algorithm) · [Simple plane sweep](Simple-plane-sweep)

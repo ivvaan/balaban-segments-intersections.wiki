@@ -100,7 +100,7 @@ struct MyRegistrar {
   void Alloc(uint4) {}
   auto get_stat(uint4 = 0) { return counter; }
   void combine_reg_data(uint4, MyRegistrar*[]) {}
-  void write_SVG(uint4, chostream*) {}
+  void write_SVG(uint4, chostream*) {}  // only needed for -f, see the SVG output page
 };
 
 MyRegistrar reg;
@@ -130,9 +130,43 @@ concepts in `collection_base.h` and let the compiler tell you what is missing. Y
 registrar that writes straight into your own data structures. Or you can do both in one class, if
 your segments and your output naturally live together.
 
+## Build settings
+
+There is no build system in the repository — no `CMakeLists.txt`, no makefiles. The project is an
+ordinary Visual Studio console project, and how to build it on a particular machine is left to
+whoever knows how that machine's toolchain is set up.
+
+The measurements quoted around this wiki were taken with an MSVC x64 Release build. A handful of
+its switches are worth knowing about — either because they are not the defaults, or because a
+hand-rolled build would not get them:
+
+| Switch | What it is |
+|---|---|
+| `/std:c++20` | required — `degenerate_cases` uses concepts |
+| `/O2 /Ob2 /Ot /Oi /Oy` | maximum optimization, tuned for speed rather than size |
+| `/GL` with `/LTCG` | whole-program optimization and link-time code generation |
+| `/fp:fast /fp:except-` | floating-point arithmetic with no restrictions on reordering, and no FP exceptions |
+| `/arch:AVX2` | allow AVX2 instructions |
+| `/GS- /sdl-` | buffer security checks and additional security checks off |
+
+The rest of a typical Visual Studio command line — `/EHsc`, `/MT`, `/Gy`, `/Zc:*`, output paths,
+`/D NDEBUG`, and the whole linker line apart from `/LTCG` and `/OPT:REF` — is either the default
+or specific to one machine, and is not worth copying. `/Zp16` belongs in that group too: **16 bytes
+is already the x64 default** for structure member alignment, so setting it explicitly changes
+nothing. It is harmless — and, since `/Zp` is a cap rather than a floor, it is the one value that
+cannot misalign the `double` members of the segment classes — but it is not a tuning knob.
+
+Two of these are worth a moment's thought before reusing them. `/fp:fast` is safe here because the
+geometric predicates are written so that no result depends on a particular rounding of an
+intermediate value; a collection of your own may not have that property — `degenerate_cases`
+avoids the question entirely with [exact integer arithmetic](Exact-integer-arithmetic). And `/GS-`
+turns off a security check, which is a reasonable trade in a benchmark and a decision to make
+deliberately in anything else.
+
 ## See also
 
 - [New implementation](New-implementation) — the full collection interface
 - [Intersection registrars](Intersection-registrars)
 - [Command line](Command-line) — the benchmark driver, which is itself an example of all this
+- [SVG output](SVG-output) — what `write_SVG` is for
 - [Suboptimal algorithm](Suboptimal-algorithm) — what `CFastIntFinder` actually does

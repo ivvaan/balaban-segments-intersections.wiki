@@ -52,7 +52,7 @@ is, split it into two, or split it into 16 parts.
 First, it checks if the set of segments $L$ crossing the left border of the strip is empty. 
 If it is empty (**Condition A**), this implies that only "inner" segments and segments crossing from the 
 right remain. In this case, it makes sense to split the strip into many parts.
-If the set is not empty, the `Split` function is called to build a "staircase" within the strip. 
+If the set is not empty, the `Split` function is called to build a [staircase](Staircase) within the strip. 
 This function firstly returns the number of steps in the constructed staircase, and secondly, 
 sets the `dont_cut_stripe` flag, indicating that the strip should not be cut. If the number of steps is 
 zero (**Condition B**), this means that only "inner" segments, left-crossing segments, and right-crossing 
@@ -81,7 +81,7 @@ than $min\\_strip\\_width * 2^{divide\\_pow}$ (currently $6 * 16 = 96$), the fun
 calling `SISFindR`. This is because dividing such a narrow strip into 16 parts would result in strips 
 that are too thin to be useful. If the exit condition is not met, `MultipleCutting` splits the strip 
 into $2^{divide\\_pow}$ sub-strips, setting boundaries for each (via `SetCurStripe`) and processing 
-segment start or end events between the strips (via `InsDel`). Finally, `FindRNoChecks` is called for all sub-strips.
+segment start or end events between the strips (via [`InsDel`](InsDel-and-bubbling-up)). Finally, `FindRNoChecks` is called for all sub-strips.
 
 It should be noted that `MultipleCutting` can be called not only from `FindRNoChecks` but also at the 
 beginning of the algorithm from the `find_intersections` function. At this stage, if we have a distribution 

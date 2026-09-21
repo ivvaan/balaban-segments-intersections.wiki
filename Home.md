@@ -22,6 +22,7 @@ if you are not sure which one you are reading.** Every page below says which bra
 
 - [Suboptimal algorithm](Suboptimal-algorithm) — the core of the project. **Read this first.**
 - [Usage](Usage) — how to call the library from your own code.
+- [SVG output](SVG-output) — drawing the result, and cross-checking the algorithms against each other.
 - [Command line](Command-line) — how to run the benchmark program.
 - [Branches](Branches) — what differs between `master` and `degenerate_cases`.
 
@@ -57,9 +58,11 @@ How segments are handed to the algorithms.
 Pages in this group assume you have the source open. They document individual procedures and
 the contracts between them.
 
+- [Staircase](Staircase) — the structure everything else is built on, and the `Q` array that holds it.
 - [Split](Split) — the procedure that finds most of the intersections and burns most of the CPU.
+- [Merge](Merge) — its inverse, and the accounting that makes the three searches add up.
 - [SearchInStrip](Search-in-strip) — the terminal procedure at the bottom of the recursion.
-- [Suboptimal algorithm](Suboptimal-algorithm#bubbling-up) also covers `InsDel` and the "bubbling up" of internal segments.
+- [InsDel and bubbling up](InsDel-and-bubbling-up) — advancing the active list across a boundary, and finding the intersections of internal segments.
 - [Cut-dispatching functions](Cut-dispatching-functions) — how the stripe subdivision strategy is chosen.
 - [SetCurSeg functions](SetCurSeg-functions) — the clipping contract between stripe setup and intersection search.
 - [Sentinels and guards](Sentinels-and-guards) — removing a bound check from the innermost loops.

@@ -210,6 +210,11 @@ vertical line and are not active to its right.
 For each run of segments with the same `YAtX_frac` at the boundary `X`, it **reverses the run**
 and **registers every pair within it**.
 
+[[/img/reorder-step.png|alt=Segments of L meeting at one point on the boundary, and the reversal of their order]]
+
+*The group meets at a single point lying exactly on the boundary, so every pair inside it is an
+intersection — and to the right of the boundary the group's vertical order is reversed.*
+
 Both halves matter. Two or more mutually intersecting segments that share a `Y` at the boundary
 have, immediately to the right of it, exactly the reverse of their order to the left; the reversal
 is what leaves `L` correct for the next stripe. And the pairs are registered here because this is
@@ -319,6 +324,7 @@ input, are the ones worth using.
 - [New implementation](New-implementation) — the collection interface this fills in
 - [Intersection registrars](Intersection-registrars) — why this collection registers pairs only
 - [Suboptimal algorithm](Suboptimal-algorithm) — the algorithm running on top of all this
-- [Split](Split) · [Sentinels and guards](Sentinels-and-guards)
+- [InsDel and bubbling up](InsDel-and-bubbling-up) — the procedure this branch moves into the collection
+- [Split](Split) · [Merge](Merge) · [Staircase](Staircase) · [Sentinels and guards](Sentinels-and-guards)
 - [Exact integer arithmetic](Exact-integer-arithmetic) — the comparison the predicates rest on
 - [Rectangles algorithm](Rectangles-algorithm) — the other algorithm unique to this branch

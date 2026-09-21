@@ -48,9 +48,9 @@ This requires tracking the **fill direction** with a `from_begin` flag.
 
 ### Key Methods
 
-#### 1. Split Function (`msSplit`)
+#### 1. `Split`
 
-Splits active segment list `L` into new staircase `Q` and remaining segments, placing result back in `L`.
+Splits active segment list `L` into a new [staircase](Staircase) in `Q` and remaining segments, placing result back in `L`.
 
 
 **Logic**:
@@ -59,7 +59,7 @@ Splits active segment list `L` into new staircase `Q` and remaining segments, pl
 3. Always reset `from_begin = true` for next iteration
 4. Return count of remaining segments in `L`
 
-#### 2. Merge Function (`msMerge`)
+#### 2. `Merge`
 
 Merges `Q` staircase with `L` segments, placing result back in `L` (either end or beginning based on `from_begin`).
 
@@ -152,7 +152,8 @@ demonstration that the `R` array can be eliminated, not as the variant to reach 
 
 - **Header**: `mem_save_finder.h`
   - Class: `CMemSaveIntFinder`
-  - Methods: `find_intersections`, `SearchInStrip`, `msSplit`, `msMerge`, `msInsDel`
+  - Methods: `find_intersections`, `SearchInStrip`, `Split`, `Merge`, `InsDel` — the
+    `ms*`-prefixed names belong to the [Old implementation](Old-implementation) only
 
 - **Inherited from**: `CommonImpl` (in `new_int_finder.h`)
   - Core: `prepare_ends`, `InitialCutting`, `FindR`, `FindRNoChecks`
@@ -174,6 +175,8 @@ template<class SegmentsColl> void find_intersections(SegmentsColl& segments);
 
 - [Suboptimal algorithm](Suboptimal-algorithm) — the variant this modifies
 - [Split](Split) — including `CMemSaveIntFinder::Split` and its `INT_MAX` marking
+- [Merge](Merge) — including the two mirror-image bodies of `CMemSaveIntFinder::Merge`
+- [InsDel and bubbling up](InsDel-and-bubbling-up) — the mirrored `InsDel`, and the `L_size < 2` reset
 - [Optimal algorithm](Optimal-algorithm) — O(N log N + K) with staircase inheritance
 - [New implementation](New-implementation)
 - [Fantastic speed for the Random distribution](Fantastic-speed-for-Random-distribution) — where `fast 'no R'` appears in the numbers

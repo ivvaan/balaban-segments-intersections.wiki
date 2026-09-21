@@ -116,7 +116,8 @@ Classes: `JustCountingRegistrator`, `PerSegmCountingRegistrator`, `PairAndPointR
 **[degenerate_cases]** `PairRegistrator`. Aliases: `SimpleCounter`, `SimpleCounter2`,
 `PerSegmCounter`, `TrueRegistrator`.
 
-`PairAndPointRegistrator` is also the only one implementing `write_SVG`, drawing one circle per
+`PairAndPointRegistrator` is also the only one implementing `write_SVG` (see
+[SVG output](SVG-output)), drawing one circle per
 intersection with a CSS class per algorithm, so results from different algorithms can be overlaid.
 
 Because `K` can be `O(N²)`, `-rr` is refused above 20 000 segments.

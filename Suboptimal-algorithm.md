@@ -13,8 +13,8 @@ practical improvements used in this codebase.
 
 ## Terminology
 
-This wiki uses the paper's word **staircase** for the monotone chain of pairwise non-intersecting
-segments that `Split` extracts, and **stair** for one of its elements. The source code and some
+This wiki uses the paper's word **[staircase](Staircase)** for the monotone chain of pairwise
+non-intersecting segments that `Split` extracts, and **stair** for one of its elements. The source code and some
 of the figures call the same thing a *ladder*; the two words mean the same here. `L` is the
 **active list**, `<`<sub>`l`</sub> and `<`<sub>`r`</sub> the vertical orders on the left and right
 stripe boundaries.
@@ -28,7 +28,8 @@ and manipulates three integer arrays of segment indices: `L`, `Q` and `R`.
 - `L` — active list of segments that cross the left boundary of the current stripe;
   stored in Y order at the left boundary (<<sub>l</sub> - Y order along the vertical line through p[l]).
 - `Q` — the staircases produced by `Split`; `Q` stores the stairs of
-  the current and ancestor calls (stacked).
+  the current and ancestor calls (stacked). See [Staircase](Staircase) for the properties of a
+  staircase, the layout of `Q` and why a single `VC(S)`-sized array holds the whole stack.
 - `R` — temporary storage used during `Merge` (some variants avoid `R`; see
   Suboptimal-with-smaller-memory-usage).
 
@@ -69,7 +70,7 @@ begin
   
   TreeSearch(L,Q,m,r)
 
-  //Merge stage
+  //Merge stage (see the Merge page)
   Merge(L,Q,l,r) // pop staircase D from Q, 
                  //find intersections with non-spanning segments  of L and D, 
                  //merge D and L (into R), swap R/L
@@ -85,62 +86,23 @@ segments are solved very different more effective way.
 
 ## Bubbling up
 
-> **Which way is "up".** Throughout this wiki *up* means **towards the root of the recursion**,
-> that is towards the outer, older calls and the staircases they own. In the code that direction
-> is `stack_pos->prev`. This is the same sense as the everyday "the exception propagates up the
-> call stack", and it matches a recursion tree drawn with its root at the top. It is the opposite
-> of a memory-layout diagram in which the newest frame sits on top — that picture is not used
-> here.
+The paper keeps an explicit set `I` of the segments that lie entirely inside a stripe, and threads
+it through `TreeSearch`. The implementation does not build that set. When a segment is inserted into
+`L` — inside `InsDel` — the staircases it can be internal for are exactly the ones on the recursion
+stack, so the code walks that stack instead, from the current call towards the root, and searches
+each staircase for which the segment is internal. The stack is available as a linked list of
+`ProgramStackRec` records, one per `FindR` frame.
 
-### Differences from the paper
-- The implementation omits the paper's explicit `I` set (internal segments) and
-  replaces it with a *"bubbling up"* approach. When a segment `s` is inserted
-  into `L` (inside `InsDel`), it can be internal only for the current staircase
-  or for staircases above it in the recursion stack. To locate those staircases
-  efficiently the code keeps a linked stack of staircase descriptors:
-  `ProgramStackRec` (see `new_int_finder.h` / `fast_finder.h` / `intersection_finder.h`).
+That is the "very different, more effective way" mentioned above: nothing has to be built, stored,
+passed down or merged back, because the information is already in hand at the one moment it is
+needed. The search itself is `FindIntI`.
 
-- Bubbling up is implemented by walking `ProgramStackRec` from the current
-  call upwards until the first staircase whose right bound exceeds `s`'s right
-  endpoint is found. From that point upward `s` is internal for each staircase,
-  and the code searches intersections with each such staircase. This logic is
-  implemented in `FindIntI` / `optFindIntI` (see `intersection_finder.cpp` and
-  `fast_finder.h` for the new implementation).
+**[master]** `CommonImpl::FindIntI` (`new_int_finder.h`), `COptimalIntFinder::FindIntI`
+(`optimal_finder.h`), `CIntersectionFinder::FindIntI` / `optFindIntI` (`intersection_finder.cpp`).
+**[degenerate_cases]** `CFastIntFinder::FindIntI` (`fast_finder.h`).
 
-
-Implementation "bubbling up" part can be written this way
-
-```
-void FindIntI(uint4 r_index, ProgramStackRec * stack_pos, PSeg seg)
-{
- //"bubbling up" the segment seg, r_index is the index of its right endpoint
-  while (stack_pos->right_bound <= r_index)
-    stack_pos = stack_pos->prev;// go from bottom to top and find first staircase
-                                //for which seg is internal.
-  int4 l, r, m, QB, QE = stack_pos->Q_pos;
-  for (stack_pos = stack_pos->prev; stack_pos; stack_pos = stack_pos->prev)
-  // for all staircases above find intersections with seg.
-  {
-    l = QB = stack_pos->Q_pos;
-    r = QE + 1;
-    // current staircase stairs have indexes greater than l and smaller than r 
-    while ((r - l)>1)// binary search
-    {
-      m=(r+l)/2;
-      if (_Under(Scoll[Q[m]], seg))//checks if stair #m is under seg
-        l = m;
-      else
-        r = m;
-    }
-    // now l is position of the segment seg in the current staircase
-    // defined by QB and QE
-    FindInt(QB, QE, l, seg);// find intersections of current staircase with seg
-                            // using l
-    QE = QB; // move staircase bound to parent staircase
-  };
-}
-
-```
+See [InsDel and bubbling up](InsDel-and-bubbling-up) for the code, the cost, the meaning of "up",
+and what the `degenerate_cases` branch does differently.
 
 Now let's take a look to the stripe subdivision stage. 
 
@@ -181,8 +143,10 @@ Repeating `Split` without bound would break the theoretical guarantee, so the nu
   The fast variant deliberately does not: the call that would pass a limit into `FindR` is
   commented out in `CFastIntFinder::find_intersections`, and `FindRNoChecks` recurses without a
   counter. `get_max_call()` in `new_int_finder.h` is left over from that experiment and is not
-  called. This is a speed-for-guarantee trade: the fast variant is O(N log² N + K) anyway, so
-  there is less to protect. See [Optimal algorithm](Optimal-algorithm).
+  called. This is a speed-for-guarantee trade, and it is
+  independent of the extra logarithm in O(N log² N + K), which comes from
+  [bubbling up](InsDel-and-bubbling-up#where-the-second-logarithm-comes-from) and not from repeated
+  `Split`. See [Optimal algorithm](Optimal-algorithm).
 
 ## Code pointers
 
@@ -193,7 +157,7 @@ Repeating `Split` without bound would break the theoretical guarantee, so the nu
 | Endpoint preparation, VC statistics | `CommonImpl::prepare_ends` — `new_int_finder.h` |
 | Stripe-cutting control flow | `CommonImpl::FindR`, `FindRNoChecks`, `MultipleCutting`, `SISFindR` — `new_int_finder.h` |
 | Staircase search around one location | `CommonImpl::FindInt` — `new_int_finder.h` |
-| Bubbling up | `CommonImpl::FindIntI` — `new_int_finder.h` |
+| Bubbling up | `CommonImpl::FindIntI` — `new_int_finder.h`, see [InsDel and bubbling up](InsDel-and-bubbling-up) |
 | Split, Merge, InsDel, SearchInStrip | `CFastIntFinder` — `fast_finder.h` |
 | Terminal stripe | `CommonImpl::SearchInStripLineSeg`, `SearchInStripNonLineSeg` — `new_int_finder.h` |
 | Old implementation | `CIntersectionFinder<true/false>::FindR`, `Split`, `Merge`, `FindIntI` — `intersection_finder.cpp` |
@@ -209,7 +173,7 @@ All of the above live in `CFastIntFinder` (`fast_finder.h`) as ordinary member f
 | Concern | Where |
 |---|---|
 | Test harness, collection creation | `test_coll.cpp` |
-| SVG output | `write_SVG` in `test_coll.cpp`, HTML template in `seg_int.cpp` |
+| SVG output | `write_SVG` in `test_coll.cpp`, HTML template in `seg_int.cpp` — see [SVG output](SVG-output) |
 
 ## Relation to Balaban's paper
 
@@ -227,7 +191,10 @@ The differences are engineering ones.
 
 ## See also
 
+- [Staircase](Staircase) — the central data structure and the `Q` array
 - [Split](Split) — the procedure that does most of the work
+- [Merge](Merge) — the closing stage, and which intersections it is responsible for
+- [InsDel and bubbling up](InsDel-and-bubbling-up) — advancing `L`, and `FindIntI` in full
 - [SearchInStrip](Search-in-strip) — the bottom of the recursion
 - [Cut-dispatching functions](Cut-dispatching-functions) — how the subdivision decision is acted upon
 - [Sentinels and guards](Sentinels-and-guards) · [SetCurSeg functions](SetCurSeg-functions)

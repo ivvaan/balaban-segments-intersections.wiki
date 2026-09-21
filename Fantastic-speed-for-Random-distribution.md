@@ -56,7 +56,7 @@ cannot learn: roughly one pair in 4.32 intersects, scattered at random. Every mi
 costs a pipeline flush, and there are `N(N−1)/2` of these tests.
 
 Balaban's algorithm asks a different question in a different order. Inside a stripe it walks a
-staircase from a known position outwards and stops at the first miss, so a run of hits followed
+[staircase](Staircase) from a known position outwards and stops at the first miss, so a run of hits followed
 by one miss is the normal shape of the loop — and that is exactly the shape a predictor learns
 well. The work is also structured so that most pairs are never tested at all, which removes the
 unpredictable branches rather than merely predicting them better.

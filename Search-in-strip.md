@@ -35,7 +35,7 @@ The implementation is optimized into **two different functions** depending on se
 
 Used the same recursive logic as higher recursion levels, but without stripe subdivision:
 
-1. Extract a "staircase (staircase)" D from L (a subset of segments used for intersection detection)
+1. Extract a [staircase](Staircase) D from L (a subset of segments used for intersection detection)
 2. Find all intersections between D and remaining segments L'
 3. Recursively apply the procedure to L' to get R'
 4. Merge R' with D to produce final result R
@@ -117,12 +117,13 @@ Even small inefficiencies here accumulate to noticeable slowdowns across million
 ## Related Procedures
 
 - [**`Split`**](Split) — splits `L`, at the left stripe boundary, into a staircase and the rest `L'`
-- **`Merge`** — the inverse, at the right stripe boundary
-- **`InsDel`** — maintains the active set as endpoints are passed
+- [**`Merge`**](Merge) — the inverse, at the right stripe boundary
+- [**`InsDel`**](InsDel-and-bubbling-up) — maintains the active set as endpoints are passed
 - **`FindInt`** — searches a staircase up and down around one location
 
 ## See also
 
+- [Staircase](Staircase) — the structure `D` above, and the `Q` array it lives in
 - [Suboptimal algorithm](Suboptimal-algorithm) — the recursion this terminates
 - [Split](Split) — the same ideas one level up
 - [Cut-dispatching functions](Cut-dispatching-functions) — how execution gets here

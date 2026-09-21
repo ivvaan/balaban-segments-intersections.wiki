@@ -48,6 +48,7 @@ in both [`Split`](Split) variants (`Split4LineSeg` and `Split4NonLineSeg`) and i
 
 ## See also
 
+- [Staircase](Staircase) — the structure the sentinels are placed around
 - [Split](Split) — where both techniques are used
 - [SearchInStrip](Search-in-strip)
 - [New implementation](New-implementation) — `get_sentinel` in the collection interface

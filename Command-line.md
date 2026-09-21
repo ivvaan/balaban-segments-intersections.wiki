@@ -23,7 +23,7 @@ seg_int -a14 -sa -dp -n20000 -p5.5
 | `-rR` | registrar and reported statistic: `c` `C` `p` `P` `r` | `c` (just count) |
 | `-SR` | random seed; `-S0` uses a non-deterministic generator | `317` |
 | `-eE` | report time per intersection in ICT units; `E` is an ICT estimate in nanoseconds. Plain `-e` derives ICT from the trivial algorithm, which must then be selected | off |
-| `-fFILE` | write an SVG picture of the segments and intersections into an HTML file, e.g. `-fC:/tmp/res.htm` | off |
+| `-fFILE` | write an SVG picture of the segments and intersections into an HTML file, e.g. `-fC:/tmp/res.htm` — see [SVG output](SVG-output) | off |
 | `-m` | print one truncated row per run, for building tables | off |
 | `-w` | wait for Enter before exiting | off |
 
@@ -103,10 +103,16 @@ different amounts of work.
 ## Other limits
 
 - SVG output (`-f`) is produced only for at most 5 000 segments (`max_SVG_items`), and only the
-  first 150 000 intersection points are drawn (`max_SVG_points`). Double-clicking the resulting
-  page zooms it.
+  first 150 000 intersection points are drawn (`max_SVG_points`), per algorithm. Double-clicking the
+  resulting page zooms it — see [SVG output](SVG-output) for how to read the picture.
 - In a release build every algorithm is re-run until at least 3 seconds have elapsed **and** at
-  least 3 runs have completed; the **minimum** of the observed times is reported.
+  least 3 runs have completed; the **minimum** of the observed times is reported. The compiler
+  switches the published timings were taken with are listed under
+  [Build settings](Usage#build-settings).
+- **[master]** `seg_int.cpp` also contains a `-c` flag, for printing operation counters. It sits
+  inside `#ifdef COUNTERS_ON`, which is off, so a default build neither parses it nor lists it in
+  the help — and the counting statements it would report have been removed from the algorithms.
+  See [comparing with the theory](Mixed-distribution#comparing-with-the-theory-instead).
 
 ## See also
 

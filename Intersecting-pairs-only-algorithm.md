@@ -40,7 +40,7 @@ Key data structures and helper functions:
 
 The optimization logic:
 - `no_ipSplit` compares Y values at the right stripe edge instead of computing actual intersections
-- `no_ipMerge` uses Y-value ordering to match segments from the parent staircase
+- `no_ipMerge` uses Y-value ordering to match segments from the parent [staircase](Staircase)
 - Intersection detection becomes: `no_ipQ[step].y > cur_L_pos->y` (coordinate comparison instead of geometric computation)
 
 
@@ -109,3 +109,10 @@ appropriate pairs found.
 - Old implementation: `CIntersectionFinder<is_line_seg>::balaban_no_ip()` in `intersection_finder.cpp`
 - New implementation: `CFastIntFinder::find_intersections()` and `COptimalIntFinder::find_intersections()` in `fast_finder.h` and `optimal_finder.h`
 - Test/example usage: segment collection classes implementing the required interface
+
+## See also
+
+- [Suboptimal algorithm](Suboptimal-algorithm) — the algorithm this modifies
+- [SearchInStrip](Search-in-strip) — where the same equivalence is used in the opposite direction
+- [Merge](Merge) — `no_ipMerge`, the cached comparison in place of a predicate
+- [Branches](Branches) — this variant exists only in `master`

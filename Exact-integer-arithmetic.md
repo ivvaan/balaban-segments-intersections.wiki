@@ -94,7 +94,7 @@ There are exactly three consumers, all in `int_lines_coll.h`:
 |---|---|
 | `ReorderStep` | detecting runs of segments with the *same* exact `Y` at a boundary — precisely the segments that meet at that `X`. See [Degenerate cases](Degenerate-cases#2-reorderstep) |
 | `XBelow`, and `LBelow` / `RBelow` built on it | the vertical order of two segments at a stripe boundary |
-| `RStumpIntersect` | comparing the current segment's right stump against a staircase stair |
+| `RStumpIntersect` | comparing the current segment's right stump against a [staircase](Staircase) stair |
 
 Everything else in the collection works in plain 64-bit arithmetic.
 

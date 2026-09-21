@@ -113,7 +113,7 @@ static constexpr _Coll_flag_state get_coll_flag(_Coll_flags flag);
 `_Coll_flag_state` is `state_true`, `state_false` or `state_unimplemented`; `_Coll_flags` is
 `line_segments` or `needs_SetCurSegCutBE_at_start`.
 
-- `line_segments` — may the algorithms assume a segment crosses a staircase in one direction
+- `line_segments` — may the algorithms assume a segment crosses a [staircase](Staircase) in one direction
   only? `true` lets several loops stop after the first miss.
 - `needs_SetCurSegCutBE_at_start` — does the collection cache values in `SetCurSegCutBE` that the
   algorithm must prime with an extra call? Collections that cache `Y` values must answer `true`.
@@ -156,8 +156,9 @@ Integer coordinates and exact predicates. Selected with `-si`. Always provides s
 It reports `line_segments = state_true`, keeping the monotonicity optimizations on even on
 degenerate input. What makes that possible is the design rule the whole branch is built around —
 [*what happens at the boundary stays at the boundary*](Degenerate-cases#core-design-principle-what-happens-at-the-boundary-stays-at-the-boundary):
-every degeneracy is dealt with inside the `InsDel` call for its vertical line, so `Split` and
-`Merge` see only the non-degenerate interior of a stripe and can run at full speed.
+every degeneracy is dealt with inside the [`InsDel`](InsDel-and-bubbling-up) call for its vertical
+line, so `Split` and [`Merge`](Merge) see only the non-degenerate interior of a stripe and can run
+at full speed.
 
 ## Which algorithm needs what
 

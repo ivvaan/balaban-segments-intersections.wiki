@@ -10,11 +10,16 @@ variant (`mem_save_finder.h`, see [Suboptimal algorithm with smaller memory usag
 and the `Split` of the [Old implementation](Old-implementation) (`intersection_finder.cpp`) stay close to it;
 the heavily optimized version is `CFastIntFinder::Split4LineSeg`.
 
+[[/img/staircase.png|alt=A staircase in one stripe, and the five kinds of segment Split sorts out]]
+
+*What `Split` does with each segment of `L`, and which procedure is left to report its
+intersections with the staircase. See [Staircase](Staircase).*
+
 ## Prerequisites
 
 *   **Current Array $L$:** Contains segments intersecting the left side of the current stripe.
 *   **Ordering:** This array is ordered by ascent relative to $<_l$ (y-coordinate on the left).
-*   **Array $Q$:** Contains the set of already built Staircases and a pointer to the position before the first free element in it.
+*   **Array $Q$:** Contains the set of already built Staircases and a pointer to the position before the first free element in it (see [Staircase](Staircase)).
 
 ## Objectives
 
@@ -33,6 +38,13 @@ For high efficiency, it proved beneficial to partially mix stages I and II. Spec
 two large loops:
 - Phase 1: **First Loop:** Performs the splitting and finds all intersections "down the stairs".
 - Phase 2: **Second Loop:** Finds intersections "up the stairs".
+
+[[/img/split-phases.png|alt=The two loops of Split: down the stairs while D grows, then up the stairs]]
+
+*`Split` walks `L` upwards, in the vertical order at the left boundary, so when a segment is
+processed the staircase holds exactly the segments below it that already qualified — and the only
+way to meet them is to dip down through them. Stairs added later lie above the segment and are
+invisible to the first loop, which is why the second one exists.*
 
 Before starting the loops, we set $K=0$.
 
@@ -164,6 +176,9 @@ These are also why the code is hard to read; the sections above exist to map the
 
 ## See also
 
+- [Merge](Merge) — the inverse procedure, at the other end of the stripe
+- [InsDel and bubbling up](InsDel-and-bubbling-up) — the third place a staircase is searched
+- [Staircase](Staircase) — what `Split` produces, and how `Q` is laid out
 - [Suboptimal algorithm](Suboptimal-algorithm) — the procedure that calls `Split`
 - [SearchInStrip](Search-in-strip) — what happens when the stripe is no longer cut
 - [Cut-dispatching functions](Cut-dispatching-functions) — how `dont_cut_stripe` is acted upon
