@@ -86,7 +86,7 @@ neither procedure checks up on the other:
 
 ## The location comes for free
 
-Every search in the Balaban algorithm needs a starting position in the staircase, and each of the
+Every  intersection's search in the Balaban algorithm needs a starting position in the staircase, and each of the
 three places gets it differently: [`Split`](Split) knows it because it walks `L` in <<sub>l</sub>
 order while building the staircase; `FindIntI` has to pay a binary search; and `Merge` gets it from
 the merge itself. When `cur_seg` wins a comparison, `cur_stair` is by definition the first stair
