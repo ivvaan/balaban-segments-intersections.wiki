@@ -46,7 +46,7 @@ Earlier versions detected some boundary intersections in `InsDel` and let others
 `AllIntCurLine`, leaving the generic algorithm clean.
 
 As a complementary measure, `ActiveEndIntersect` — the staircase check used by the main algorithm —
-skips an intersection lying exactly on the right stripe boundary when `cur_seg_pt_on_right_bound`
+skips an intersection lying exactly on the right stripe boundary when `active_end_on_right_bound`
 is set, because `InsDel` has already reported it:
 
 ```cpp
@@ -55,7 +55,7 @@ bool ActiveEndIntersect(uint4 s_) const
 {
   auto pp = collection[s_].point_pos(active_end);
   if (pp == 0)
-    return !cur_seg_pt_on_right_bound;   // already found by InsDel
+    return !active_end_on_right_bound;   // already found by InsDel
   if constexpr (is_way_up)
     return pp < 0;
   else
@@ -73,7 +73,7 @@ Earlier versions could not afford that. With part of the boundary handling still
 stripe — those procedures needed extra checks throughout, and the monotonicity optimization had to
 stay off. Carrying the rule through completely is what freed them: `Split` and `Merge` now run
 essentially as they do in the non-degenerate case, with all the optimizations available. The one
-residue is the `cur_seg_pt_on_right_bound` flag above.
+residue is the `active_end_on_right_bound` flag above.
 
 ## 1. Overlapping segments and the remaper
 

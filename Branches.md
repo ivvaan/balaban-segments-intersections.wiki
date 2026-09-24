@@ -49,7 +49,8 @@ Note the collision at `-a32`: the same flag selects two unrelated algorithms in 
 | Command-line parsing | inline in `seg_int.cpp` | `Options` struct in `options_base.h` |
 | Registrators | 3 classes | + `PairRegistrator`, + `CRegistratorFactory` (cache-line-padded per-thread objects) |
 | Exact arithmetic helpers | — | `comp_prod`, `frac64` in `utils.h` / `utils.cpp`, see [Exact integer arithmetic](Exact-integer-arithmetic) |
-| Files unique to the branch | `intersection_finder.{h,cpp}`, `mem_save_finder.h` | `collection_base.h`, `int_lines_coll.h`, `options_base.h`, `rectangles_isect.h`, `remaper.h` |
+| SVG page (`-f`) | static picture, template inline in `seg_int.cpp`, double-click zoom | player replaying each algorithm's order, template in `svg_player.html` — see [SVG output](SVG-output) |
+| Files unique to the branch | `intersection_finder.{h,cpp}`, `mem_save_finder.h` | `collection_base.h`, `int_lines_coll.h`, `options_base.h`, `rectangles_isect.h`, `remaper.h`, `svg_player.html` |
 
 ## Segment types (`-s`)
 

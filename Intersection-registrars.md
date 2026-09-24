@@ -117,8 +117,10 @@ Classes: `JustCountingRegistrator`, `PerSegmCountingRegistrator`, `PairAndPointR
 `PerSegmCounter`, `TrueRegistrator`.
 
 `PairAndPointRegistrator` is also the only one implementing `write_SVG` (see
-[SVG output](SVG-output)), drawing one circle per
-intersection with a CSS class per algorithm, so results from different algorithms can be overlaid.
+[SVG output](SVG-output)). **[master]** it draws one circle per intersection with a CSS class per
+algorithm, so results from different algorithms can be overlaid. **[degenerate_cases]** it writes
+the points as data for the player page, in the order they were registered, which is the order the
+algorithm found them.
 
 Because `K` can be `O(N²)`, `-rr` is refused above 20 000 segments.
 

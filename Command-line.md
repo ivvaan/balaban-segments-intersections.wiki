@@ -23,7 +23,7 @@ seg_int -a14 -sa -dp -n20000 -p5.5
 | `-rR` | registrar and reported statistic: `c` `C` `p` `P` `r` | `c` (just count) |
 | `-SR` | random seed; `-S0` uses a non-deterministic generator | `317` |
 | `-eE` | report time per intersection in ICT units; `E` is an ICT estimate in nanoseconds. Plain `-e` derives ICT from the trivial algorithm, which must then be selected | off |
-| `-fFILE` | write an SVG picture of the segments and intersections into an HTML file, e.g. `-fC:/tmp/res.htm` — see [SVG output](SVG-output) | off |
+| `-fFILE` | write an SVG picture of the segments and intersections into an HTML file, e.g. `-fC:/tmp/res.htm`; **[degenerate_cases]** the page also replays the order in which each algorithm found them — see [SVG output](SVG-output) | off |
 | `-m` | print one truncated row per run, for building tables | off |
 | `-w` | wait for Enter before exiting | off |
 
@@ -103,8 +103,9 @@ different amounts of work.
 ## Other limits
 
 - SVG output (`-f`) is produced only for at most 5 000 segments (`max_SVG_items`), and only the
-  first 150 000 intersection points are drawn (`max_SVG_points`), per algorithm. Double-clicking the
-  resulting page zooms it — see [SVG output](SVG-output) for how to read the picture.
+  first 150 000 intersection points are drawn (`max_SVG_points`), per algorithm. **[master]**
+  double-clicking the resulting page zooms it; **[degenerate_cases]** the page is a player with its
+  own buttons — see [SVG output](SVG-output) for both.
 - In a release build every algorithm is re-run until at least 3 seconds have elapsed **and** at
   least 3 runs have completed; the **minimum** of the observed times is reported. The compiler
   switches the published timings were taken with are listed under

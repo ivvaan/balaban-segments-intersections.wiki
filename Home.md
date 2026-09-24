@@ -22,7 +22,7 @@ if you are not sure which one you are reading.** Every page below says which bra
 
 - [Suboptimal algorithm](Suboptimal-algorithm) — the core of the project. **Read this first.**
 - [Usage](Usage) — how to call the library from your own code.
-- [SVG output](SVG-output) — drawing the result, and cross-checking the algorithms against each other.
+- [SVG output](SVG-output) — drawing the result, cross-checking the algorithms against each other, and replaying the order in which each one finds the intersections.
 - [Command line](Command-line) — how to run the benchmark program.
 - [Branches](Branches) — what differs between `master` and `degenerate_cases`.
 

@@ -173,7 +173,7 @@ All of the above live in `CFastIntFinder` (`fast_finder.h`) as ordinary member f
 | Concern | Where |
 |---|---|
 | Test harness, collection creation | `test_coll.cpp` |
-| SVG output | `write_SVG` in `test_coll.cpp`, HTML template in `seg_int.cpp` — see [SVG output](SVG-output) |
+| SVG output | `write_SVG` in `test_coll.cpp`; HTML template in `seg_int.cpp`, **[degenerate_cases]** in `svg_player.html` — see [SVG output](SVG-output) |
 
 ## Relation to Balaban's paper
 
