@@ -116,7 +116,7 @@ These optimizations complicate the code in recent versions (`CFastIntFinder`).
 
 ### 1. Straight vs. Non-Straight Splitting
 The `Split` procedure is divided into two variants: for straight and non-straight segments.
-*   **Justification:** For non-straight segments, *all* segments in $L'$ require processing in the second phase because, by curving, they can intersect both the upper and lower parts of the stairs. Therefore, no separate list or marking is needed, simplifying and slightly speeding up the procedure.
+*   **Justification:** For non-straight segments, *all* segments in $L'$ require processing in the second phase because, by curving, they can intersect both the upper and lower parts of the stairs. Therefore, no separate list or marking is needed. So it is more simple but time-consuming.
 
 ### 2. Processing Initial Short Segments (now implemented Straight only)
 A phase for processing "short" segments at the beginning of $L$ is introduced.
